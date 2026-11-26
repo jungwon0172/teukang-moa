@@ -4,18 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>개인정보처리방침 | 특강모아</title>
-<meta name="description" content="특강모아 개인정보처리방침">
+<meta name="description" content="특강모아의 개인정보 수집 항목과 이용 목적, 쿠키 및 구글 애드센스 광고 사용, 맞춤 광고 설정 방법에 대한 안내입니다.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<meta name="theme-color" content="#EFEEE6">
+<link rel="canonical" href="https://teukang-moa.vercel.app/privacy.html">
+<link rel="alternate" hreflang="ko" href="https://teukang-moa.vercel.app/privacy.html">
+<link rel="alternate" hreflang="x-default" href="https://teukang-moa.vercel.app/privacy.html">
+<meta name="naver-site-verification" content="c210150a24029e5660d54cb50a0b4fe6cb31aa85">
+<meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="특강모아">
-<link rel="canonical" href="https://teukang-moa.vercel.app/privacy.html">
-<meta name="naver-site-verification" content="c210150a24029e5660d54cb50a0b4fe6cb31aa85">
 <meta property="og:title" content="개인정보처리방침 | 특강모아">
-<meta property="og:description" content="특강모아 개인정보처리방침">
-<meta property="og:type" content="website">
+<meta property="og:description" content="특강모아의 개인정보 수집 항목과 이용 목적, 쿠키 및 구글 애드센스 광고 사용, 맞춤 광고 설정 방법에 대한 안내입니다.">
 <meta property="og:url" content="https://teukang-moa.vercel.app/privacy.html">
+<meta property="og:image" content="https://teukang-moa.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="특강모아 — 직접 가서 듣는 오프라인 강연·강좌 신청처">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="개인정보처리방침 | 특강모아">
+<meta name="twitter:description" content="특강모아의 개인정보 수집 항목과 이용 목적, 쿠키 및 구글 애드센스 광고 사용, 맞춤 광고 설정 방법에 대한 안내입니다.">
+<meta name="twitter:image" content="https://teukang-moa.vercel.app/og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2557338953436433" crossorigin="anonymous"></script>
@@ -24,7 +38,7 @@
 <header class="site-header">
   <div class="bar wrap">
     <a href="index.html" class="brand">특강모아 <span class="stub">No. 001-019</span></a>
-    <nav class="main-nav">
+    <nav class="main-nav" aria-label="사이트 메뉴">
       <a href="about.html">소개</a>
       <a href="contact.html">문의</a>
     </nav>
@@ -88,16 +102,9 @@
   try {
     var KEY = 'teukgangmoa_cookie_consent';
     var banner = document.getElementById('cookie-banner');
-    var stored = localStorage.getItem(KEY);
-    if(!stored){ banner.classList.add('show'); }
-    document.getElementById('cookie-accept').addEventListener('click', function(){
-      localStorage.setItem(KEY, 'accepted');
-      banner.classList.remove('show');
-    });
-    document.getElementById('cookie-decline').addEventListener('click', function(){
-      localStorage.setItem(KEY, 'declined');
-      banner.classList.remove('show');
-    });
+    if(!localStorage.getItem(KEY)){ banner.classList.add('show'); }
+    document.getElementById('cookie-accept').addEventListener('click', function(){ localStorage.setItem(KEY, 'accepted'); banner.classList.remove('show'); });
+    document.getElementById('cookie-decline').addEventListener('click', function(){ localStorage.setItem(KEY, 'declined'); banner.classList.remove('show'); });
   } catch(e) { /* localStorage unavailable */ }
 })();
 </script>
