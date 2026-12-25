@@ -1,0 +1,38 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:ulsan-winter-rs@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:[접수 시작] 울산도서관 겨울방학 특강
+DESCRIPTION:울산도서관 / 울산도서관 / 강좌별 / 무료\, 재
+ 료비 별도\n12월 29일 오전 10시에 누리집에서 선착순으
+ 로 받습니다.
+URL:https://www.cnbnews.com/news/articleView.html?idxno=1030195
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:[접수 시작] 울산도서관 겨울방학 특강
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ulsan-winter-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:울산도서관 겨울방학 특강
+DESCRIPTION:울산도서관 / 울산도서관 / 강좌별 / 무료\, 재
+ 료비 별도\n12월 29일 오전 10시에 누리집에서 선착순으
+ 로 받습니다.
+URL:https://www.cnbnews.com/news/articleView.html?idxno=1030195
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:울산도서관 겨울방학 특강
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

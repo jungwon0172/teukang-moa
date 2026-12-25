@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:inabooks-0106-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:북토크: 오십\, 살 집을 생각하다
+DESCRIPTION:최인아책방 / 최인아책방 / 시간은 공식 페이
+ 지 확인 / 20\,000원\n12월 23일에 신청할 수 있는 상태였
+ 습니다. 당일 취소는 안 됩니다.
+URL:https://inabooks.com/category/%EB%B6%81%ED%86%A0%ED%81%AC/24/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:북토크: 오십\, 살 집을 생각하다
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

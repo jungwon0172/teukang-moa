@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:kyobo-0117-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270117
+DTEND;VALUE=DATE:20270118
+SUMMARY:2027 재테크 인사이트
+DESCRIPTION:교보문고 보라(VORA) / 세종대학교 대양홀 / 시
+ 간은 공식 페이지 확인 / 상세에서 확인\n광화문이 아
+ 니라 세종대에서 열립니다.
+URL:https://store.kyobobook.co.kr/lecture-lounge
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:2027 재테크 인사이트
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

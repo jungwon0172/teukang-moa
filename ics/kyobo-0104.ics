@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:kyobo-0104-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:북앤스테이지: 도서×뮤지컬 『두 도시 이야기』
+DESCRIPTION:교보문고 보라(VORA) / 필더스페이스 / 시간은 
+ 공식 페이지 확인 / 상세에서 확인\n시작 시간과 남은 
+ 자리는 상품 상세에서 확인하세요.
+URL:https://store.kyobobook.co.kr/lecture-lounge
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:북앤스테이지: 도서×뮤지컬 『두 도시 이야
+ 기』
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

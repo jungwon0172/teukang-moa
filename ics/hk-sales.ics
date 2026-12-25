@@ -1,0 +1,38 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:hk-sales-re@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:[접수 마감] 세일즈 특강: 구매전환을 이끄는 설
+ 득의 기술
+DESCRIPTION:한경아카데미 / 한경아카데미 / 14:00-17:00 / 180\
+ ,000원\n임수진 강사의 3시간 특강입니다.
+URL:https://ac.hankyung.com/user/crse/view/C1608270100108
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:[접수 마감] 세일즈 특강: 구매전환을 이끄는 
+ 설득의 기술
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hk-sales-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+SUMMARY:세일즈 특강: 구매전환을 이끄는 설득의 기술
+DESCRIPTION:한경아카데미 / 한경아카데미 / 14:00-17:00 / 180\
+ ,000원\n임수진 강사의 3시간 특강입니다.
+URL:https://ac.hankyung.com/user/crse/view/C1608270100108
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:세일즈 특강: 구매전환을 이끄는 설득의 기술
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

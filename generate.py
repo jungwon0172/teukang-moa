@@ -1,735 +1,349 @@
 # -*- coding: utf-8 -*-
-import os
+"""특강모아 사이트 생성기.  실행: python3 generate.py   (공유 이미지까지: node content/og.js)
+글은 content/ 안의 파일에서, 모양은 css/style.css, 움직임은 js/site.js에서 고칩니다."""
+import os,sys,re,json,html,datetime,hashlib
+ROOT=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(ROOT,'content'))
+from data import *
+import pages as T
+SITE='https://teukang-moa.vercel.app'; UPDATED='2026-12-25'; UPD='2026년 12월 25일'
+MAIL='yjw2172@naver.com'; NAVER='3152044e9f40db34799a36adbe4da6b0a9d4c43c'; PUB='ca-pub-2557338953436433'
+OLD=json.load(open(os.path.join(ROOT,'content/titles.json'),encoding='utf-8'))   # 기존 제목은 바꾸지 않습니다
+e=lambda s:html.escape(str(s),quote=True)
+def ver(f): return hashlib.md5(open(os.path.join(ROOT,f),'rb').read()).hexdigest()[:8]
+SITEMAP=[]; OG=[]
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
-SITE_NAME = "특강모아"
-SITE_DOMAIN = "https://teukang-moa.vercel.app"
-UPDATED = "2026-10-31"
-INDEX_DESC = "화면이 아니라 현장에 직접 참석해서 듣는 오프라인 강연·강좌 신청처를 문화센터, 도서관, 직무 특강, 북토크, 원데이클래스로 나눠 정리했습니다."
-ADSENSE_PUB = "ca-pub-2557338953436433"
-CONTACT_EMAIL = "yjw2172@naver.com"
-NAVER_VERIFY = "3152044e9f40db34799a36adbe4da6b0a9d4c43c"
+ICON={
+'culture':'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>','public':'<path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zm0 0v14"/>',
+'business':'<path d="M3 8h18v11H3zM9 8V5h6v3M3 13h18"/>','salon':'<path d="M4 5h16v11h-8l-5 4v-4H4zM8 9h8M8 12h5"/>','oneday':'<path d="M14 4l6 6L9 21H3v-6zM12 6l6 6"/>',
+'search':'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>','moon':'<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>','heart':'<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>','menu':'<path d="M4 7h16M4 12h16M4 17h16"/>'}
+def ic(n,c='ic'): return f'<svg class="{c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[n]}</svg>'
 
-CATEGORIES = {
-    "culture": {"name": "백화점·마트 문화센터", "short": "문화센터", "color": "var(--c-culture)", "code": "C-01",
-        "desc": "전국 지점에서 매 시즌 강좌를 열고, 현장에서 바로 수강하는 가장 대중적인 오프라인 강좌 창구입니다."},
-    "public": {"name": "도서관·공공 강연", "short": "공공강연", "color": "var(--c-public)", "code": "C-02",
-        "desc": "도서관과 지자체가 무료 또는 저비용으로 여는 인문학 강연·평생교육 강좌입니다."},
-    "business": {"name": "경영자·직무 특강", "short": "직무특강", "color": "var(--c-business)", "code": "C-03",
-        "desc": "현장 강의실에 모여 듣는 경영 전략, 리더십, 직무 역량 특강입니다."},
-    "salon": {"name": "북토크·살롱 모임", "short": "북토크", "color": "var(--c-salon)", "code": "C-04",
-        "desc": "책방과 서점, 커뮤니티 공간에서 저자·전문가를 직접 만나는 소규모 모임형 강연입니다."},
-    "oneday": {"name": "원데이클래스·액티비티", "short": "원데이클래스", "color": "var(--c-oneday)", "code": "C-05",
-        "desc": "하루 안에 현장에서 배우고 끝내는 실습형 원데이클래스·체험 모임입니다."},
-}
+def inl(s):
+    s=e(s)
+    def a(m):
+        t,u=m[1],m[2]
+        return f'<a href="{u}">{t}</a>' if u.startswith(('/','mailto:')) else f'<a href="{u}" target="_blank" rel="noopener">{t}</a>'
+    s=re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)',a,s)
+    return re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',s)
+def md(t):
+    out=[]; cur=None
+    def close():
+        nonlocal cur
+        if cur: out.append(f'</{cur}>'); cur=None
+    n=0
+    for l in t.split('\n'):
+        l=l.strip()
+        if not l: close(); continue
+        m=re.match(r'(- |\d+\. )',l)
+        if m:
+            k='ul' if m[1]=='- ' else 'ol'
+            if cur!=k: close(); out.append(f'<{k}>'); cur=k
+            out.append(f'<li>{inl(l[len(m[1]):])}</li>'); continue
+        close()
+        if l.startswith('## '): n+=1; out.append(f'<h2 id="s{n}">{inl(l[3:])}</h2>')
+        else: out.append(f'<p>{inl(l)}</p>')
+    close(); return '\n'.join(out)
+plain=lambda t:re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',t)).strip()
+def table(head,rows,cls=''):
+    h=''.join(f'<th scope="col">{x}</th>' for x in head)
+    b=''.join('<tr>'+''.join(f'<td data-l="{e(plain(head[i]))}">{c}</td>' for i,c in enumerate(r))+'</tr>' for r in rows)
+    return f'<div class="table-wrap"><table class="data-table {cls}"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
+def dk(d):
+    x=datetime.date.fromisoformat(d); return f'{x.month}월 {x.day}일({"월화수목금토일"[x.weekday()]})'
+href=lambda p:f'/platform/{p["id"]}.html'
+def short(p): return re.sub(r' \(.*\)','',p['name'])
 
-PLATFORMS = [
-    {"id": "hyundai-culture", "name": "현대백화점 문화센터", "category": "culture",
-     "url": "https://www.ehyundai.com/newCulture/CT/CT010100_L.do",
-     "tagline": "전국 현대백화점 점포에서 여는 시즌 강좌",
-     "desc": "현대백화점이 전국 점포에서 운영하는 문화센터입니다. 육아, 어학, 취미, 건강 등 생활 밀착 주제의 강좌를 매 시즌 개설하며, 지점 방문 후 강의실에서 직접 수업을 듣는 방식입니다.",
-     "audience": "생활 밀착형 강좌를 가까운 지점에서 듣고 싶은 누구나",
-     "format": "오프라인 정규 강좌 (시즌제, 지점 방문)", "fee": "유료 (강좌별 상이)",
-     "features": ["전국 지점별로 강좌를 검색하고 바로 신청 가능", "육아·어학·취미·건강 등 생활 밀착 주제 위주", "분기 단위 시즌제 강좌 운영"]},
-    {"id": "lotte-culture", "name": "롯데백화점 문화센터", "category": "culture",
-     "url": "https://culture.lotteshopping.com/",
-     "tagline": "전국 롯데백화점 지점의 현장 강좌",
-     "desc": "롯데백화점이 전국 지점에서 운영하는 문화센터입니다. 지점별로 강좌 목록이 다르며, 온라인으로 신청한 뒤 정해진 요일에 지점 강의실을 방문해 수강합니다.",
-     "audience": "집이나 회사 근처 지점에서 정기적으로 배우고 싶은 성인",
-     "format": "오프라인 정규 강좌 (시즌제, 지점 방문)", "fee": "유료 (강좌별 상이)",
-     "features": ["인천·분당·부산 등 전국 지점별 강좌 검색", "온라인 회원가입 후 강좌별 온라인 신청", "시즌마다 새로운 강사·커리큘럼으로 개편"]},
-    {"id": "shinsegae-academy", "name": "신세계 아카데미", "category": "culture",
-     "url": "https://www.shinsegae.com/culture/academy/index.do",
-     "tagline": "신세계백화점이 운영하는 문화 아카데미",
-     "desc": "신세계백화점 지점에서 운영하는 문화센터형 아카데미입니다. 각 지점 공간에서 강좌를 진행하며, 문화홀에서는 강연·공연도 함께 열립니다.",
-     "audience": "백화점 방문과 함께 강좌를 듣고 싶은 성인",
-     "format": "오프라인 정규 강좌 (시즌제, 지점 방문)", "fee": "유료 (강좌별 상이)",
-     "features": ["지점별 아카데미 강좌 온라인 신청", "문화홀 연계 강연·공연 프로그램 운영", "생활·취미 중심의 다양한 커리큘럼"]},
-    {"id": "emart-culture", "name": "이마트 문화센터", "category": "culture",
-     "url": "https://culture.emart.com/",
-     "tagline": "전국 이마트 매장의 생활 밀착 강좌",
-     "desc": "이마트가 전국 매장에서 운영하는 문화센터입니다. 접근성이 높은 매장 특성상 지역 주민 대상의 실용적인 강좌가 많고, 온라인 신청 후 매장 내 강의실에서 수강합니다.",
-     "audience": "동네에서 가볍게 다닐 수 있는 강좌를 찾는 성인",
-     "format": "오프라인 정규 강좌 (시즌제, 매장 방문)", "fee": "유료 (강좌별 상이)",
-     "features": ["전국 매장 단위로 촘촘하게 분포된 강좌망", "생활·취미·건강 중심의 실용적 커리큘럼", "온라인 회원가입 후 매장별 강좌 신청"]},
-    {"id": "galleria-culture", "name": "갤러리아백화점 문화센터", "category": "culture",
-     "url": "https://culture.galleria.co.kr/",
-     "tagline": "타임월드·센터시티 등 지점별 문화센터",
-     "desc": "갤러리아백화점이 지점별로 운영하는 문화센터입니다. 지점을 선택해 강좌를 검색하고 신청하는 방식이며, 백화점 회원카드와 연계된 혜택도 함께 안내합니다.",
-     "audience": "갤러리아 지점 인근에서 강좌를 찾는 성인",
-     "format": "오프라인 정규 강좌 (시즌제, 지점 방문)", "fee": "유료 (강좌별 상이)",
-     "features": ["타임월드, 센터시티 등 지점별 강좌 페이지 운영", "문화센터 회원카드 연계 백화점 부대시설 혜택", "평생교육법에 따른 환불 규정 명시"]},
-    {"id": "akplaza-academy", "name": "AK플라자 문화아카데미", "category": "culture",
-     "url": "http://culture.akplaza.com/main",
-     "tagline": "분당·평택 등 AK플라자 지점 아카데미",
-     "desc": "AK플라자가 지점별로 운영하는 문화아카데미입니다. 분당점, 평택점 등 지점을 선택해 개설 강좌를 확인하고 신청할 수 있습니다.",
-     "audience": "수도권 AK플라자 인근에서 강좌를 찾는 성인",
-     "format": "오프라인 정규 강좌 (시즌제, 지점 방문)", "fee": "유료 (강좌별 상이)",
-     "features": ["분당점·평택점 등 지점별 강좌 페이지 운영", "생활·취미·건강 중심의 시즌제 커리큘럼", "온라인 신청 후 지점 방문 수강"]},
-    {"id": "homeplus-culture", "name": "홈플러스 문화센터", "category": "culture",
-     "url": "https://school.homeplus.co.kr/",
-     "tagline": "전국 홈플러스 매장의 학기제 강좌",
-     "desc": "홈플러스가 전국 매장에서 운영하는 생활 밀착형 배움 공간입니다. 요리·베이킹, 운동·댄스, 어학, 공예 등을 학기 단위로 운영하며, 회원가입 후 매장에서 직접 수강합니다.",
-     "audience": "동네 매장에서 부담 없이 취미를 시작하고 싶은 성인",
-     "format": "오프라인 정규 강좌 (학기제, 매장 방문)", "fee": "유료 (강좌별 상이)",
-     "features": ["요리·운동·어학·공예 등 생활 밀착 커리큘럼", "가족 회원 등록 시 자녀 강좌도 함께 관리", "매장 검색 후 학기 단위로 강좌 신청"]},
-    {"id": "seoul-library", "name": "서울도서관", "category": "public",
-     "url": "https://lib.seoul.go.kr/",
-     "tagline": "서울시청 옆 서울도서관의 시민 강좌",
-     "desc": "서울특별시가 운영하는 대표 공공도서관으로, 인문학 강연과 북토크, 시민 강좌를 정기적으로 열고 현장에서 참여할 수 있습니다.",
-     "audience": "무료 또는 저비용으로 인문학 강연을 듣고 싶은 시민",
-     "format": "오프라인 강좌·강연 (일부 온라인 병행)", "fee": "대부분 무료",
-     "features": ["로그인 후 온라인으로 강좌 신청, 현장 참석", "저자 강연, 인문학 강좌 등 정기 프로그램 운영", "공석 발생 시 현장 접수도 가능"]},
-    {"id": "nl-library", "name": "국립중앙도서관", "category": "public",
-     "url": "https://www.nl.go.kr/",
-     "tagline": "국가 대표 도서관의 강연·세미나 프로그램",
-     "desc": "국립중앙도서관 본관에서 강연·세미나, 문화행사를 정기적으로 운영합니다. 도서관 홈페이지의 '강연·세미나' 메뉴를 통해 일정과 신청 방법을 확인할 수 있습니다.",
-     "audience": "깊이 있는 인문학·학술 강연을 찾는 성인",
-     "format": "오프라인 강연 (본관 현장 참석)", "fee": "대부분 무료",
-     "features": ["학술·인문 분야의 밀도 있는 강연 프로그램", "홈페이지 내 '강연·세미나' 메뉴에서 일정 확인", "전시·문화행사와 연계해 함께 운영"]},
-    {"id": "sll", "name": "서울시평생학습포털 (서울런4050)", "category": "public",
-     "url": "https://sll.seoul.go.kr/",
-     "tagline": "서울시가 운영하는 공공 평생교육 강좌",
-     "desc": "서울시민을 위한 생애주기별 평생교육 정보를 제공하는 공공 포털입니다. 지역 50플러스센터 등 오프라인 공간과 연계된 강좌를 함께 운영합니다.",
-     "audience": "중장년층, 무료·저비용 공공 강좌를 찾는 시민",
-     "format": "오프라인 강좌 (지역 학습관·센터 연계)", "fee": "대부분 무료 또는 저비용",
-     "features": ["중장년 재취업·인생 2막을 위한 강좌 특화", "서울시 외 거주자도 회원가입 후 이용 가능", "지역 50플러스센터 등 오프라인 공간과 연계"]},
-    {"id": "hankyung-academy", "name": "한경아카데미", "category": "business",
-     "url": "https://ac.hankyung.com/",
-     "tagline": "한국경제신문이 운영하는 현장 특강",
-     "desc": "한경미디어그룹이 전문 강사진과 함께 운영하는 교육 플랫폼입니다. 시의성 있는 이슈를 다루는 1일 특강을 강의실에서 직접 듣는 방식으로 개설합니다.",
-     "audience": "직무 역량을 높이려는 실무자, 최신 이슈를 다루는 특강이 필요한 관리자",
-     "format": "오프라인 현장 특강", "fee": "유료 (과정별 상이)",
-     "features": ["시의성 있는 이슈를 다루는 1일 특강 수시 개설", "언론사 네트워크를 바탕으로 한 전문 강사진", "직무별·산업별 세분화된 교육과정"]},
-    {"id": "igm", "name": "IGM세계경영연구원", "category": "business",
-     "url": "https://igm.or.kr/",
-     "tagline": "CEO와 임원이 직접 모이는 조찬 강연",
-     "desc": "기업 경영진을 대상으로 경영 전략, 리더십 강연과 조찬회를 현장에서 운영하는 교육기관입니다. 국내외 석학과 현직 경영자가 강연자로 참여합니다.",
-     "audience": "CEO, 임원, 경영기획 담당자",
-     "format": "오프라인 조찬회·세미나 중심", "fee": "유료 (회원제·과정별 상이)",
-     "features": ["국내외 석학, 현직 경영자 강연자 초청", "정기 조찬회 형태의 네트워킹형 강연", "기업 맞춤형 경영 교육 프로그램 운영"]},
-    {"id": "kpc", "name": "한국생산성본부 (KPC)", "category": "business",
-     "url": "https://www.kpc.or.kr/",
-     "tagline": "CEO 경영 아카데미와 최고위 과정",
-     "desc": "산업 생산성 향상을 위해 설립된 특별법인으로, CEO 경영 아카데미, AI융합 최고경영자 과정 등 현장 참석형 경영 교육과정을 운영합니다.",
-     "audience": "CEO, 경영기획·HRD 담당자",
-     "format": "오프라인 정규 과정·특강", "fee": "유료 (과정별 상이)",
-     "features": ["CEO 경영 아카데미, 최고경영자 과정 등 다수 운영", "국내 최다 위탁교육 노하우를 바탕으로 한 커리큘럼", "전문 교수진과 현장감 있는 실무 중심 강의"]},
-    {"id": "ksa", "name": "한국표준협회 (KSA)", "category": "business",
-     "url": "https://www.ksa.or.kr/",
-     "tagline": "기업교육(KSAEDU)이 여는 직무 세미나",
-     "desc": "산업표준화법에 근거한 공직유관단체로, 품질경영·표준화 관련 직무 교육과 세미나를 현장에서 운영합니다.",
-     "audience": "품질경영·표준화 실무자, 관리자",
-     "format": "오프라인 세미나·교육과정", "fee": "유료 (과정별 상이)",
-     "features": ["품질경영·표준화 중심의 전문 교육과정", "기업 맞춤형 위탁교육 프로그램 운영", "60여 년간 축적된 산업 표준 교육 노하우"]},
-    {"id": "trevari", "name": "트레바리", "category": "salon",
-     "url": "https://trevari.co.kr/",
-     "tagline": "매달 한 번, 직접 모여 대화하는 독서 클럽",
-     "desc": "월 1권의 책을 읽고 오프라인 아지트에 모여 대화하는 독서모임 커뮤니티입니다. 커리어, 리더십 등 주제별 클럽이 있고, 클럽장이 직접 현장에서 모임을 이끕니다.",
-     "audience": "책과 대화를 통해 사람을 만나고 싶은 성인",
-     "format": "오프라인 정기 모임 (월 1회, 아지트 방문)", "fee": "유료 (클럽·시즌별 회비)",
-     "features": ["강남·안국 등 오프라인 아지트에서 매달 모임", "커리어·리더십 등 주제별 전용 클럽 운영", "클럽장이 현장에서 직접 대화를 이끄는 구조"]},
-    {"id": "inabooks", "name": "최인아책방", "category": "salon",
-     "url": "https://inabooks.com/",
-     "tagline": "강남의 서점에서 열리는 저자 강연·북토크",
-     "desc": "광고인 출신 최인아 대표가 운영하는 독립서점으로, 저자 강연과 북토크, 클래식 렉처 콘서트 등을 책방 공간에서 정기적으로 엽니다.",
-     "audience": "책방이라는 공간에서 저자를 직접 만나고 싶은 성인",
-     "format": "오프라인 강연·북토크 (책방 현장)", "fee": "행사별 상이 (무료 북토크 포함)",
-     "features": ["저자·전문가를 초청한 정기 북토크", "클래식 렉처 콘서트 등 색다른 강연 포맷", "3층 유료 회원제 서재 공간과 연계 운영"]},
-    {"id": "kyobo-vora", "name": "교보문고 보라(VORA)", "category": "salon",
-     "url": "https://www.kyobobook.co.kr/",
-     "tagline": "광화문 대산홀에서 만나는 저자 강연",
-     "desc": "교보문고의 도서 강연 커뮤니티 VORA(보라)가 광화문 교보빌딩 23층 대산홀에서 매달 여는 저자 강연 프로그램입니다. 무료 북토크 '보라토크'와 유료 강연 '명강의 Big10' 등으로 구성됩니다.",
-     "audience": "저자를 직접 만나 이야기를 듣고 싶은 독자",
-     "format": "오프라인 강연·북토크 (광화문 대산홀 현장)", "fee": "프로그램별 상이 (무료 북토크 포함)",
-     "features": ["매달 다양한 분야 저자를 초청하는 정기 강연", "무료 '보라토크', 유료 '명강의 Big10' 등 포맷 다양", "교보문고 이벤트 페이지에서 일정·신청 확인"]},
-    {"id": "taling", "name": "탈잉", "category": "oneday",
-     "url": "https://taling.me/",
-     "tagline": "현장에서 배우는 원데이클래스·특강",
-     "desc": "일반인 튜터가 직접 개설하는 원데이클래스와 특강을 연결하는 재능 공유 플랫폼입니다. 실무 스킬부터 취미까지 현장에서 만나 배우는 클래스가 많습니다.",
-     "audience": "특정 스킬을 짧고 밀도 있게 현장에서 배우고 싶은 성인",
-     "format": "오프라인 원데이클래스 (현장 실습 중심)", "fee": "유료 (클래스별 상이)",
-     "features": ["튜터 개인이 직접 개설하는 다양한 커리큘럼", "직무 스킬부터 취미까지 폭넓은 카테고리", "소규모 정원 중심의 밀착형 현장 클래스"]},
-    {"id": "frip", "name": "프립 (Frip)", "category": "oneday",
-     "url": "https://www.frip.co.kr/",
-     "tagline": "액티비티·모임을 현장에서 예약",
-     "desc": "액티비티, 원데이클래스, 소셜 모임을 예약할 수 있는 플랫폼입니다. 호스트가 정한 장소와 시간에 직접 모여 진행하는 현장형 모임이 중심입니다.",
-     "audience": "새로운 사람과 경험을 통해 배우고 싶은 성인",
-     "format": "오프라인 원데이클래스·모임 중심", "fee": "유료 (모임별 상이)",
-     "features": ["호스트가 직접 개설하는 소규모 현장 모임·클래스", "지역·관심사 기반 필터링으로 탐색 용이", "취미부터 토크형 모임까지 폭넓은 카테고리"]},
-]
+def card(p):
+    c=p['cat']; fee=dict(free='무료',mix='무료+유료',paid='유료')[p['fee']]
+    if p['end']: chips='<span class="chip warn">운영 종료</span>'
+    else: chips=f'<span class="chip fee-{p["fee"]}">{fee}</span><span class="chip">{e(p["regl"])}</span><span class="chip">{e(p["cyc"])}</span>'
+    btn='' if p['end'] else f'<button type="button" class="mini" data-save="{p["id"]}" aria-pressed="false">{ic("heart")}<span>찜</span></button><button type="button" class="mini" data-cmp="{p["id"]}" aria-pressed="false"><span>비교 담기</span></button>'
+    return f'''<article class="ticket c-{c}{' ended' if p['end'] else ''}" data-card="{p['id']}" data-fee="{p['fee']}" data-reg="{' '.join(p['reg'])}" data-day="{' '.join(p['day'])}" data-who="{' '.join(p['who'])}">
+<div class="tk-side">{ic(c)}<span>{CATS[c][1]}</span></div><div class="tk-body"><div class="tk-no">No. {p['num']}</div><h3><a href="{href(p)}">{e(p['name'])}</a></h3><p>{e(p['tag'])}</p><div class="meta">{chips}</div><div class="tk-act">{btn}</div></div></article>'''
+def cards(ps): return '<div class="card-grid">'+''.join(card(p) for p in ps)+'</div>'
+def faq(q,title='자주 묻는 질문'):
+    return f'<section class="faq"><h2 id="faq">{title}</h2>'+''.join(f'<div class="faq-item"><h3>{e(a)}</h3><p>{inl(b)}</p></div>' for a,b in q)+'</section>'
+def ldfaq(q): return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":a,"acceptedAnswer":{"@type":"Answer","text":plain(inl(b))}} for a,b in q]}
+def crumbs(items): 
+    return '<nav class="crumbs" aria-label="현재 위치">'+'<span class="sep">/</span>'.join(f'<a href="{u}">{e(n)}</a>' if u else f'<span>{e(n)}</span>' for n,u in items)+'</nav>'
+def ldcr(items,path): return {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":SITE+(u or path)} for i,(n,u) in enumerate(items)]}
 
-for _i, _p in enumerate(PLATFORMS, start=1):
-    _p["num"] = f"{_i:03d}"
+NAV=''.join(f'<a href="/category/{k}.html">{n}</a>' for k,n in [('culture','문화센터'),('public','도서관·공공'),('business','직무 특강'),('salon','북토크'),('oneday','원데이')])
+MORE=[('찾기',[('/find.html','5문항 추천'),('/situations.html','상황별로 찾기'),('/regions.html','지역별 안내'),('/free.html','무료 강연'),('/calendar.html','접수 달력')]),('정하기',[('/compare.html','비교함'),('/vs.html','1:1 비교'),('/calc.html','비용 계산기'),('/checklist.html','준비물 체크리스트'),('/notes.html','찜·수강 노트')]),('배우기',[('/start.html','처음 오셨나요'),('/guides.html','가이드 글'),('/glossary.html','용어 풀이'),('/about.html','사이트 소개')])]
+MENU=''.join(f'<div><b>{t}</b>'+''.join(f'<a href="{u}">{n}</a>' for u,n in l)+'</div>' for t,l in MORE)
+HEADJS="(function(){var d=document.documentElement,s={getItem:function(){return null}};try{s=localStorage}catch(x){}var g=function(k){try{return s.getItem(k)}catch(x){return null}};var t=g('teukgangmoa.theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.setAttribute('data-theme',t);if(g('teukgangmoa.big')==='1')d.classList.add('big');d.classList.add('js');window.__consent=g('teukgangmoa_cookie_consent');})();"
+ADJS=f"(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=window.__consent==='accepted'?0:1;"
 
-def cat_platforms(cat_id):
-    return [p for p in PLATFORMS if p["category"] == cat_id]
-
-TOTAL = len(PLATFORMS)
-
-# ---------------------------------------------------------------------------
-# shared partials
-# ---------------------------------------------------------------------------
-
-def head(title, description, path_depth=0, canonical_path="", extra_head=""):
-    prefix = "../" * path_depth
-    return f"""<!DOCTYPE html>
+def page(path,title,desc,body,ads=False,ld=(),og=None,index=True,kind='website',main=''):
+    """path는 /로 시작. og=(큰 글자, 작은 글자, 색 분야)를 주면 공유 이미지를 따로 만듭니다."""
+    url=SITE+('/' if path=='/index.html' else path); f=path[1:]
+    if f in OLD: title=OLD[f][0]
+    img='/og-image.png'
+    if og:
+        img='/og/'+(f[:-5].replace('/','-'))+'.jpg'; OG.append(dict(f=img[1:],t=og[0],s=og[1],c=og[2]))
+        if os.path.exists(ROOT+img): img+='?v='+ver(img[1:])
+    ldj=''.join('<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False).replace('</','<\\/')+'</script>\n' for x in ld)
+    ad=f'<script>{ADJS}</script>\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={PUB}" crossorigin="anonymous"></script>\n' if ads else ''
+    s=f'''<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{title}</title>
-<meta name="description" content="{description}">
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<title>{e(html.unescape(title))}</title>
+<meta name="description" content="{e(desc)}">
+<meta name="robots" content="{'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' if index else 'noindex, follow'}">
+<meta name="theme-color" content="#EFEEE6">
+<link rel="canonical" href="{url}">
+<meta name="naver-site-verification" content="{NAVER}">
+<meta property="og:type" content="{kind}">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:site_name" content="{SITE_NAME}">
-<link rel="canonical" href="{SITE_DOMAIN}{canonical_path}">
-<meta name="naver-site-verification" content="{NAVER_VERIFY}">
-<meta property="og:title" content="{title}">
-<meta property="og:description" content="{description}">
-<meta property="og:type" content="website">
-<meta property="og:url" content="{SITE_DOMAIN}{canonical_path}">
-<link rel="stylesheet" href="{prefix}css/style.css">
+<meta property="og:site_name" content="특강모아">
+<meta property="og:title" content="{e(html.unescape(title))}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>{HEADJS}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_PUB}" crossorigin="anonymous"></script>
-{extra_head}</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/css/style.css?v={ver('css/style.css')}">
+{ad}{ldj}</head>
 <body>
-"""
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header"><div class="bar wrap">
+<a href="/" class="brand">특강모아 <span class="stub">No. 001-{PL[-1]['num']}</span></a>
+<nav class="main-nav" aria-label="분야 메뉴"><a class="now" href="/now.html">접수 중</a>{NAV}</nav>
+<div class="tools"><button type="button" class="tool" data-search-open aria-label="검색 열기">{ic('search')}</button><button type="button" class="tool txt" data-big aria-pressed="false" aria-label="큰 글씨">가+</button><button type="button" class="tool" data-theme-btn aria-pressed="false" aria-label="어두운 화면">{ic('moon')}</button>
+<details class="menu"><summary class="tool" aria-label="전체 메뉴">{ic('menu')}</summary><div class="menu-panel"><div class="only-m"><b>분야</b><a href="/now.html">접수 중인 강연</a>{NAV}</div>{MENU}</div></details></div>
+</div></header>
+<main id="main"{main}>
+{body}
+</main>
+<footer><div class="wrap"><div class="foot-top"><div><div class="foot-brand">특강모아</div><p>직접 가서 듣는 강연과 강좌의 신청처를 안내합니다. 신청과 결제는 각 기관에서 진행됩니다.</p></div>
+<div class="foot-links"><a href="/about.html">사이트 소개</a><a href="/criteria.html">수록 기준</a><a href="/updates.html">바뀐 내용</a><a href="/contact.html">문의</a><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">이용약관</a><button type="button" class="linkbtn" data-consent-open>쿠키 설정</button></div></div>
+<div class="perforation"></div><div class="copyright">&copy; 2026 특강모아</div></div></footer>
+<div class="cmp-bar" id="cmp-bar" hidden><span></span><a class="btn primary small" href="/compare.html">비교하기</a><button type="button" class="linkbtn" data-cmp-clear>비우기</button></div>
+<dialog id="search" aria-label="사이트 검색"><form method="dialog"><input type="search" id="q" placeholder="이름, 지역, 주제로 찾기" autocomplete="off" aria-label="검색어"><button class="tool txt">닫기</button></form><div id="q-out" aria-live="polite"></div></dialog>
+<div class="cookie-banner" id="cookie-banner" role="region" aria-label="쿠키 선택"><div class="row"><p>광고에 쿠키를 씁니다. 동의하면 맞춤 광고를, 거부하면 맞춤이 아닌 광고만 요청합니다. <a href="/privacy.html">자세히 보기</a></p><div class="actions"><button class="decline" id="cookie-decline" type="button">거부</button><button class="accept" id="cookie-accept" type="button">동의</button></div></div></div>
+<script defer src="/js/data.js?v={ver('js/data.js')}"></script>
+<script defer src="/js/site.js?v={ver('js/site.js')}"></script>
+</body>
+</html>
+'''
+    fp=os.path.join(ROOT,f); os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,'w',encoding='utf-8').write(s)
+    if index: SITEMAP.append((url,title,desc))
 
-def header_html(prefix):
-    # 오른쪽 상단: 소개 · 문의만 노출
-    return f"""<header class="site-header">
-  <div class="bar wrap">
-    <a href="{prefix}index.html" class="brand">{SITE_NAME} <span class="stub">No. 001-{TOTAL:03d}</span></a>
-    <nav class="main-nav">
-      <a href="{prefix}about.html">소개</a>
-      <a href="{prefix}contact.html">문의</a>
-    </nav>
-  </div>
-</header>
-"""
+def head(cr,h1,sub,extra=''): return f'<section class="page-head"><div class="wrap">{crumbs(cr)}<h1>{h1}</h1><p class="sub">{sub}</p>{extra}</div></section>'
+def simple(path,title,h1,desc,inner,**k):
+    """안내·도구 페이지"""
+    cr=[('특강모아','/'),(h1,None)]; ld=list(k.pop('ld',[]))+[ldcr(cr,path)]
+    page(path,title+' | 특강모아',desc,head(cr,h1,desc)+f'<div class="wrap page-body">{inner}</div>',ld=ld,**k)
+def org(): return {"@type":"Organization","name":"특강모아","url":SITE+'/',"logo":SITE+'/apple-touch-icon.png'}
 
-def ad_slot():
-    # 애드센스 승인 전에는 실제 adsbygoogle 광고 태그를 넣지 않습니다.
-    # (슬롯 ID 없이 auto/full-width-responsive 태그를 넣으면 큰 빈 여백이 예약됨)
-    # 승인 후 슬롯 ID를 받으면 아래 REAL_AD_SNIPPET으로 교체하세요.
-    return """<div class="ad-slot wrap">
-  <span>광고 영역 · 애드센스 승인 후 표시됩니다</span>
-</div>
-"""
+# ── 화면에서 쓰는 자료 ──
+os.makedirs(ROOT+'/js',exist_ok=True)
+idx=[dict(u=href(p),t=p['name'],k='신청처',s=p['tag'],w=' '.join([p['top'],p['regl'],p['loc'],CATS[p['cat']][0],' '.join(REG.get(r,'') for r in p['reg']),p['feel']])) for p in PL]
+idx+=[dict(u=f'/guide/{g["id"]}.html',t=g['title'],k='가이드',s=g['desc'],w=g['kind']) for g in GUIDES]
+idx+=[dict(u=f'/region/{r["id"]}.html',t=r['name']+' 강연',k='지역',s=r['name']+'에서 갈 수 있는 신청처',w=re.sub(r'[^가-힣 ]',' ',r['body'])[:500]) for r in RG]
+idx+=[dict(u=f'/vs/{v["id"]}.html',t=f'{short(v["a"])} vs {short(v["b"])}',k='비교',s=v['line'],w='') for v in VS]
+idx+=[dict(u=u,t=n,k='메뉴',s='',w=w) for u,n,w in [('/now.html','접수 중인 강연','이번 달 신청 마감'),('/calendar.html','접수 달력','캘린더 일정 학기 봄학기'),('/free.html','무료 강연','공짜 무료'),('/calc.html','비용 계산기','환불 재료비 교통비'),('/find.html','5문항 추천 찾기','추천 테스트'),('/notes.html','찜·수강 노트','기록 메모'),('/checklist.html','준비물 체크리스트','준비물'),('/glossary.html','용어 풀이',' '.join(t for t,_ in TERMS)),('/start.html','처음 오셨나요?','초보 시작'),('/situations.html','상황별로 찾기','혼자 아이 퇴근 부모님')]]
+places={p['id']:dict(n=p['name'],c=CATS[p['cat']][0],k=p['cat'],f=p['fee'],fl=p['feel'],r=p['reg'],rl=p['regl'],y=p['cyc'],d=p['day'],w=p['who'],e=p['easy'],fit=p['fit'],no=p['not'],p=p['price'],rf=p['ref'],l=p['loc'],u=p['url']) for p in LIVE}
+open(ROOT+'/js/data.js','w',encoding='utf-8').write('window.TM='+json.dumps(dict(places=places,index=idx,reg=REG,day=DAYS,who=WHO,fee=FEE),ensure_ascii=False,separators=(',',':'))+';\n')
 
-# REAL_AD_SNIPPET = f'''<div class="ad-slot wrap">
-#   <ins class="adsbygoogle"
-#        style="display:block"
-#        data-ad-client="{ADSENSE_PUB}"
-#        data-ad-slot="여기에_승인후_발급받은_슬롯ID"
-#        data-ad-format="auto"
-#        data-full-width-responsive="true"></ins>
-#   <script>(adsbygoogle = window.adsbygoogle || []).push({{}});</script>
-# </div>'''
+# ── 달력 파일(.ics) ──
+def esc(s): return s.replace('\\','\\\\').replace(',','\\,').replace(';','\\;').replace('\n','\\n')
+def fold(l):
+    o=[];b=l
+    while len(b.encode())>73:
+        n=0
+        for i,ch in enumerate(b):
+            n+=len(ch.encode())
+            if n>72: break
+        o.append(b[:i]); b=' '+b[i:]
+    return '\r\n'.join(o+[b])
+def vev(uid,d,title,desc,url):
+    x=datetime.date.fromisoformat(d)
+    return '\r\n'.join(fold(l) for l in ['BEGIN:VEVENT','UID:'+uid+'@teukang-moa','DTSTAMP:20261225T000000Z','DTSTART;VALUE=DATE:'+x.strftime('%Y%m%d'),'DTEND;VALUE=DATE:'+(x+datetime.timedelta(1)).strftime('%Y%m%d'),'SUMMARY:'+esc(title),'DESCRIPTION:'+esc(desc),'URL:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(title),'TRIGGER:-PT15H','END:VALARM','END:VEVENT'])
+def ics(name,evs): 
+    os.makedirs(ROOT+'/ics',exist_ok=True)
+    open(f'{ROOT}/ics/{name}.ics','w',encoding='utf-8',newline='').write('\r\n'.join(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//teukang-moa//KO','CALSCALE:GREGORIAN','X-WR-CALNAME:특강모아 접수 달력']+evs+['END:VCALENDAR',''])) 
+allv=[]
+for (i,pid,t,rs,re_,s,en,tm,fee,loc,u,memo) in EV:
+    v=[]; info=f'{short(P[pid])} / {loc} / {tm or "시간은 공식 페이지 확인"} / {fee}\n{memo}'
+    if rs>=UPDATED: v.append(vev(i+'-rs',rs,'[접수 시작] '+t,info,u))
+    if re_: v.append(vev(i+'-re',re_,'[접수 마감] '+t,info,u))
+    v.append(vev(i+'-ev',s,t,info,u)); ics(i,v); allv+=v
+for i,pid,t,d,memo in GUESS: v=[vev(i,d,t,memo+' 올해 날짜는 아직 발표되지 않았으니 공식 사이트에서 확인하세요.',P[pid]['url'])]; ics(i,v); allv+=v
+ics('all',allv)
+def evcard(E):
+    i,pid,t,rs,re_,s,en,tm,fee,loc,u,memo=E; p=P[pid]
+    when=dk(s)+('' if s==en else ' ~ '+dk(en))
+    reg='신청 없이 참석' if i.startswith('museum') else ' ~ '.join(x for x in [dk(rs) if rs else '', dk(re_) if re_ else ''] if x) or '공식 페이지에서 확인'
+    if rs and not re_: reg=dk(rs)+'부터'
+    if re_ and not rs: reg=dk(re_)+'까지'
+    return f'''<article class="ev c-{p['cat']}" data-rs="{rs}" data-re="{re_}" data-s="{s}" data-e="{en}" data-walk="{1 if i.startswith('museum') else ''}"><div class="ev-date"><b>{int(s[8:])}</b><span>{int(s[5:7])}월</span></div><div><span class="state">확인 중</span><h3>{e(t)}</h3><p class="ev-org"><a href="{href(p)}">{e(p['name'])}</a></p><dl><dt>접수</dt><dd>{reg}</dd><dt>일정</dt><dd>{when}{' '+e(tm) if tm else ''}</dd><dt>비용</dt><dd>{e(fee)}</dd><dt>장소</dt><dd>{e(loc)}</dd></dl><p class="memo">{e(memo)}</p><div class="tk-act"><a class="btn primary small" href="{e(u)}" target="_blank" rel="noopener nofollow">일정 출처 보기</a><a class="btn ghost small" href="/ics/{i}.ics">달력에 넣기</a></div></div></article>'''
+def guesscard(g):
+    i,pid,t,d,memo=g
+    return f'<article class="ev guess" data-s="{d}" data-e="{d}"><div class="ev-date"><b>{int(d[8:])}</b><span>{int(d[5:7])}월</span></div><div><span class="state plain">지난번 날짜 기준</span><h3>{e(t)}</h3><p class="memo">{e(memo)}</p><div class="tk-act"><a class="btn ghost small" href="{href(P[pid])}">신청 방법</a><a class="btn ghost small" href="/ics/{i}.ics">달력에 넣기</a></div></div></article>'
 
-def cookie_banner_html(prefix):
-    return f"""<div class="cookie-banner" id="cookie-banner">
-  <div class="row">
-    <p>{SITE_NAME}는 Google AdSense를 통해 광고를 제공하며, 서비스 개선과 맞춤 광고를 위해 쿠키를 사용합니다. 자세한 내용은 <a href="{prefix}privacy.html">개인정보처리방침</a>에서 확인하실 수 있습니다.</p>
-    <div class="actions">
-      <button class="decline" id="cookie-decline" type="button">거부</button>
-      <button class="accept" id="cookie-accept" type="button">동의</button>
-    </div>
-  </div>
-</div>
-<script>
-(function(){{
-  try {{
-    var KEY = 'teukgangmoa_cookie_consent';
-    var banner = document.getElementById('cookie-banner');
-    var stored = localStorage.getItem(KEY);
-    if(!stored){{ banner.classList.add('show'); }}
-    document.getElementById('cookie-accept').addEventListener('click', function(){{
-      localStorage.setItem(KEY, 'accepted');
-      banner.classList.remove('show');
-    }});
-    document.getElementById('cookie-decline').addEventListener('click', function(){{
-      localStorage.setItem(KEY, 'declined');
-      banner.classList.remove('show');
-    }});
-  }} catch(e) {{ /* localStorage unavailable */ }}
-}})();
-</script>
-"""
+# ── 홈 ──
+FILT='''<form class="filters" id="filters" aria-label="조건으로 고르기" onsubmit="return false">'''+''.join(f'<label>{n}<select data-f="{k}"><option value="">전체</option>'+''.join(f'<option value="{a}">{b}</option>' for a,b in o.items())+'</select></label>' for k,n,o in [('fee','비용',FEE),('reg','지역',REG),('day','시간',DAYS),('who','누가',WHO)])+'<button type="reset" class="btn ghost small">초기화</button><p id="f-count" aria-live="polite"></p></form>'
+HF=[('오프라인 강연·강좌는 어디서 신청하나요?',f'각 기관의 공식 사이트에서 신청합니다. 특강모아에는 지금 신청할 수 있는 {len(LIVE)}곳의 신청 방법과 공식 링크가 있습니다.'),('돈을 내지 않고 들을 수 있는 강연은 어디에 있나요?','서울도서관, 국립중앙박물관, 부산도서관, 울산도서관, 대전시민대학처럼 공공 기관에 많습니다. [무료 강연 모음](/free.html)에서 조건과 함께 보세요.'),('특강모아에서 바로 신청할 수 있나요?','아니요. 강좌를 팔거나 예약을 대신하지 않습니다. 상세 페이지의 공식 사이트 버튼으로 이동해 신청하세요.'),('온라인 강의도 있나요?','온라인 강의가 중심인 곳은 싣지 않습니다. 현장 수업과 화상 수업을 함께 여는 곳은 상세 페이지에 표시했습니다.'),('정보는 언제 확인했나요?',f'{UPD}에 확인했습니다. 상세 페이지마다 공식 페이지로 확인한 것과 확인하지 못한 것을 나눠 적었습니다.')]
+secs=''
+for c,(n,sh,code) in CATS.items():
+    ps=[p for p in LIVE if p['cat']==c]; ex=len(ps)-3
+    secs+=f'''<section class="cat-sec" data-cat="{c}"><div class="section-head"><div><h2>{ic(c)} {n}</h2><p class="section-desc">{T.CAT[c]['desc']}</p></div><a class="code" href="/category/{c}.html">고르는 법 보기</a></div><div class="card-grid fold">{''.join(card(p) for p in ps)}</div>{f'<button type="button" class="btn ghost small expand" data-expand>나머지 {ex}곳 펼치기</button>' if ex>0 else ''}</section>'''
+nfree=sum(p['fee']=='free' for p in LIVE)
+home=f'''<section class="hero"><div class="wrap hero-in"><div><div class="eyebrow">On-site Lecture Directory</div>
+<h1>내가 직접 가서<br>듣는 오프라인 강연</h1>
+<p class="lede">문화센터, 도서관 강연, 직무 특강, 북토크, 원데이클래스를 어디서 어떻게 신청하는지 알려 드립니다.</p>
+<button type="button" class="searchbox" data-search-open>{ic('search')}<span>이름, 지역, 주제로 찾기</span></button>
+<div class="quick"><span>많이 찾는 말</span>{''.join(f'<button type="button" data-q="{q}">{q}</button>' for q in ['무료','부산','요리','재테크','아이','북토크'])}</div></div>
+<aside class="hero-ticket"><div class="ht-top"><span>처음 오셨나요?</span><b>3단계</b></div><ol><li>갈 수 있는 요일 하나 정하기</li><li>무료나 하루짜리 고르기</li><li>공식 사이트에서 신청하기</li></ol><a href="/start.html">차근차근 보기</a></aside></div></section>
+<section class="section first"><div class="wrap">
+<h2 class="sr">한눈에 요약</h2><div class="stats"><a href="#places"><b>{len(LIVE)}</b><span>신청할 수 있는 곳</span></a><a href="/free.html"><b>{nfree}</b><span>대부분 무료인 곳</span></a><a href="/regions.html"><b>{len(RG)+1}</b><span>지역별 안내</span></a><a href="/guides.html"><b>{len(GUIDES)}</b><span>가이드 글</span></a></div>
+<div class="sit"><h2>어떤 상황인가요?</h2><div>{''.join(f'<a href="/situations.html#{s[0]}">{s[1]}</a>' for s in SIT)}<a class="hl" href="/find.html">잘 모르겠어요, 추천받기</a></div></div>
+<div class="section-head"><div><h2>곧 열리는 강연</h2><p class="section-desc">날짜를 확인한 일정입니다. 지난 일정은 자동으로 빠집니다.</p></div><a class="code" href="/now.html">모두 보기</a></div>
+<div class="ev-list" data-ev-limit="3">{''.join(evcard(x) for x in EV)}</div></div></section>
+<section class="section" id="places"><div class="wrap"><div class="section-head"><div><h2>신청처 모두 보기</h2><p class="section-desc">조건을 고르면 맞는 곳만 남습니다.</p></div></div>{FILT}{secs}<p class="empty" id="f-empty" hidden>조건에 맞는 곳이 없습니다. 조건을 하나 줄여 보세요.</p></div></section>
+<section class="section"><div class="wrap"><div class="section-head"><div><h2>신청하기 전에 읽어 두면 좋은 글</h2></div><a class="code" href="/guides.html">{len(GUIDES)}편 모두 보기</a></div><div class="g-grid">{''.join(f'<a href="/guide/{g["id"]}.html"><span>{g["kind"]}</span><b>{e(g["title"])}</b><p>{e(g["desc"])}</p></a>' for g in GUIDES[:6])}</div>{faq(HF)}</div></section>'''
+page('/index.html','',OLD['index.html'][1],home,ads=True,ld=[{"@context":"https://schema.org","@type":"WebSite","name":"특강모아","url":SITE+'/',"inLanguage":"ko-KR","description":OLD['index.html'][1]},dict({"@context":"https://schema.org","email":MAIL},**org()),{"@context":"https://schema.org","@type":"ItemList","name":"직접 가서 듣는 오프라인 강연·강좌 신청처","numberOfItems":len(LIVE),"itemListElement":[{"@type":"ListItem","position":i+1,"name":p['name'],"url":SITE+href(p)} for i,p in enumerate(LIVE)]},ldfaq(HF)],og=('내가 직접 가서\n듣는 오프라인 강연','특강모아','culture'))
 
-def footer_html(prefix):
-    cat_links = "".join(
-        f'<a href="{prefix}category/{cid}.html">{c["name"]}</a>' for cid, c in CATEGORIES.items()
-    )
-    return f"""<footer>
-  <div class="wrap">
-    <div class="foot-top">
-      <div>
-        <div class="foot-brand">{SITE_NAME}</div>
-        <div class="foot-links" style="margin-top:10px;">{cat_links}</div>
-      </div>
-      <div class="foot-links">
-        <a href="{prefix}about.html">사이트 소개</a>
-        <a href="{prefix}contact.html">문의</a>
-        <a href="{prefix}privacy.html">개인정보처리방침</a>
-        <a href="{prefix}terms.html">이용약관</a>
-      </div>
-    </div>
-    <div class="perforation" style="margin-bottom:18px;"></div>
-    <div class="copyright">&copy; 2026 {SITE_NAME}. 본 사이트는 직접 현장에 참석하는 오프라인 강연·강좌 정보를 요약해 안내하는 정보 제공 사이트이며, 신청 및 결제는 각 기관·플랫폼에서 직접 진행됩니다.</div>
-  </div>
-</footer>
-"""
+# ── 분야 ──
+for c,(n,sh,code) in CATS.items():
+    path=f'/category/{c}.html'; X=T.CAT[c]; ps=[p for p in PL if p['cat']==c]
+    base=[p for p in ps if int(p['num'])<=19 and not p['end']]; new=[p for p in ps if int(p['num'])>19]; dead=[p for p in ps if p['end']]
+    if c=='culture': base,new=base+new,[]
+    lst=f'<div id="places">{cards(base)}'+(f'<h2 class="block-title">함께 볼 만한 {len(new)}곳</h2>{cards(new)}' if new else '')+(f'<h2 class="block-title">운영이 끝난 곳</h2>{cards(dead)}' if dead else '')+'<p class="empty" id="f-empty" hidden>조건에 맞는 곳이 없습니다. 조건을 하나 줄여 보세요.</p></div>'
+    al=base+new; cr=[('특강모아','/'),(n,None)]
+    tb=table(['신청처','비용','지역','접수'],[[f'<a href="{href(p)}">{e(p["name"])}</a>',e(p['feel']),e(p['regl']),e(p['cyc'])] for p in al])
+    vs=[v for v in VS if v['a']['cat']==c]
+    body=head(cr,html.unescape(OLD[path[1:]][2]),X['desc'])+f'''<div class="wrap page-body"><div class="easy"><b>쉽게 말하면</b><p>{X['easy']}</p></div>{FILT}{lst}
+<h2 class="block-title">한눈에 비교</h2>{tb}
+<div class="prose">{md(X['body'])}</div>{'<h2 class="block-title">둘 중에 고민된다면</h2><div class="linkrow">'+''.join(f'<a href="/vs/{v["id"]}.html">{short(v["a"])} vs {short(v["b"])}</a>' for v in vs)+'</div>' if vs else ''}{faq(X['faq'])}<p class="updated">확인일 {UPD}</p></div>'''
+    page(path,'',f'{n}에서 고를 만한 {len(al)}곳의 비용, 지역, 접수 시기를 비교하고 고르는 기준을 정리했습니다. {", ".join(short(p) for p in al[:4])} 등.',body,ads=True,ld=[ldcr(cr,path),{"@context":"https://schema.org","@type":"ItemList","name":n,"numberOfItems":len(al),"itemListElement":[{"@type":"ListItem","position":i+1,"name":p['name'],"url":SITE+href(p)} for i,p in enumerate(al)]},ldfaq(X['faq'])],og=(n,'고르는 법과 신청처 비교',c))
 
-def page(title, description, body, path_depth=0, canonical_path="", schema=None):
-    prefix = "../" * path_depth
-    extra = "".join(jsonld(x) for x in (schema or []))
-    return (head(title, description, path_depth, canonical_path, extra)
-            + header_html(prefix) + body + footer_html(prefix)
-            + ad_slot()
-            + cookie_banner_html(prefix) + "</body>\n</html>\n")
+# ── 상세 ──
+def link(u,t='출처'): return f' <a class="srcl" href="{e(u)}" target="_blank" rel="noopener nofollow">{t}</a>' if u else ''
+def similar(p):
+    def sc(q): return (q['cat']==p['cat'])*2+len(set(q['reg'])&set(p['reg']))*.3+(q['fee']==p['fee'])*.6+len(set(q['who'])&set(p['who']))*.4+(int(p['num'])*7+int(q['num'])*13)%10/20
+    return sorted([q for q in LIVE if q is not p],key=lambda q:-sc(q))[:3]
+for p in PL:
+    path=href(p); n=p['name']; c=p['cat']; cr=[('특강모아','/'),(CATS[c][0],f'/category/{c}.html'),(n,None)]
+    evs=[x for x in EV if x[1]==p['id']]; gs=[g for g in GUESS if g[1]==p['id']]
+    gd=[g for g in GUIDES if p['id'] in g['rel']]; vs=[v for v in VS if p in (v['a'],v['b'])]; rg=[r for r in RG if p['id'] in r['rel']]
+    day=', '.join(DAYS[d] for d in p['day'])
+    cta='' if p['end'] else f'<a class="btn primary" href="{e(p["url"])}" target="_blank" rel="noopener nofollow">공식 사이트 열기</a><button type="button" class="btn ghost" data-save="{p["id"]}" aria-pressed="false">{ic("heart")}<span>찜</span></button><button type="button" class="btn ghost" data-cmp="{p["id"]}" aria-pressed="false"><span>비교 담기</span></button>'
+    hd=f'''<section class="platform-head c-{c}"><div class="wrap">{crumbs(cr)}<div class="ph"><div class="ph-ic">{ic(c)}</div><div><div class="badge-row"><span class="chip">No. {p['num']}</span><span class="chip">{LV[p['lv']]}</span>{'<span class="chip warn">운영 종료</span>' if p['end'] else ''}</div><h1>{e(n)}</h1><p class="sub">{e(p['tag'])}</p><div class="cta-row">{cta}</div></div></div></div></section>'''
+    if p['end']:
+        alt=[P[x] for x in 'emart-culture lottemart-culture hyundai-culture lotte-culture'.split()]
+        top=f'<div class="notice"><b>홈플러스 문화센터는 운영이 끝났습니다.</b><p>2026년 9월 사업 종료가 보도됐고, 10월 27일 종료 공지가 나왔습니다. 11월 27일부터는 여러 마트 매장도 임시 휴업에 들어갔습니다. 새로 배울 곳을 찾는다면 아래 네 곳부터 보세요.</p></div>{cards(alt)}'
+        info=''
+    else:
+        top=''; info='<div class="info-grid">'+''.join(f'<div class="cell"><div class="k">{k}</div><div class="v">{e(v)}</div></div>' for k,v in [('비용',p['feel']),('지역',p['regl']),('접수',p['cyc']),('시간',day or '행사마다')])+'</div>'
+    evh=f'<h2 class="block-title" id="ev">확인한 일정</h2><div class="ev-list">{"".join(evcard(x) for x in evs)}{"".join(guesscard(g) for g in gs)}</div>' if evs or gs else ''
+    body=hd+f'''<div class="wrap page-body detail"><div class="d-main">{top}<div class="easy"><b>쉽게 말하면</b><p>{e(p['easy'])}</p></div>{info}
+<div class="fitrow"><div class="fit"><b>잘 맞는 사람</b><p>{e(p['fit'])}</p></div><div class="nofit"><b>이런 사람에겐 안 맞아요</b><p>{e(p['not'])}</p></div></div>
+<h2 class="block-title" id="steps">{'환불과 정리 순서' if p['end'] else '신청하는 순서'}</h2><ol class="steps">{''.join(f'<li>{e(s)}</li>' for s in p['steps'])}</ol>
+<h2 class="block-title" id="cost">비용과 환불</h2><div class="prose"><p><strong>비용</strong> {e(p['price'])}{link(p.get('psrc',''))}</p><p><strong>환불</strong> {e(p['ref'])}{link(p.get('rsrc',''))}</p></div>
+{evh}<div class="prose">{md(p['body'])}</div>
+<h2 class="block-title" id="place">가는 길과 문의</h2><dl class="where"><dt>위치</dt><dd>{e(p['loc'])}</dd><dt>주차</dt><dd>{e(p['park'])}</dd><dt>문의</dt><dd>{e(p['tel'])}</dd></dl>
+{faq(p['faq'])}
+<div class="unk"><b>확인하지 못한 것</b><p>{e(p['unk'])}</p></div>
+<p class="updated">확인일 <time datetime="{UPDATED}">{UPD}</time>. 본 자료: {', '.join(f'<a href="{e(u)}" target="_blank" rel="noopener nofollow">{e(t)}</a>' for u,t in p['src'])}</p></div>
+<aside class="d-side">{'<div><b>비교해 보기</b>'+''.join(f'<a href="/vs/{v["id"]}.html">{short(v["a"])} vs {short(v["b"])}</a>' for v in vs)+'</div>' if vs else ''}{'<div><b>함께 읽을 글</b>'+''.join(f'<a href="/guide/{g["id"]}.html">{e(g["title"])}</a>' for g in gd[:3])+'</div>' if gd else ''}{'<div><b>지역 안내</b>'+''.join(f'<a href="/region/{r["id"]}.html">{r["name"]}</a>' for r in rg)+'</div>' if rg else ''}<div><b>계산해 보기</b><a href="/calc.html">재료비와 교통비까지 더하기</a></div></aside>
+{'' if p['end'] else '<section class="related"><h2>비슷한 신청처</h2>'+cards(similar(p))+'</section>'}</div>
+{'' if p['end'] else f'<div class="sticky-cta"><a class="btn primary" href="{e(p["url"])}" target="_blank" rel="noopener nofollow">공식 사이트 열기</a></div>'}'''
+    if p['end']: desc='홈플러스 문화센터는 2026년에 운영이 끝났습니다. 남은 수강료 환불 순서, 고객센터 연락처, 옮길 만한 다른 문화센터를 정리했습니다.'
+    else: desc=f'{n} 신청 순서와 비용({p["feel"]}), 환불 기준, 위치를 정리했습니다. {p["fit"]}에게 맞습니다.'
+    page(path,f'{n} 신청 방법·비용 | 특강모아',desc,body,ads=True,ld=[{"@context":"https://schema.org","@type":"WebPage","name":n,"url":SITE+path,"description":desc,"inLanguage":"ko-KR","dateModified":UPDATED,"isPartOf":{"@type":"WebSite","name":"특강모아","url":SITE+'/'}},ldcr(cr,path),ldfaq(p['faq'])],og=(short(p),'운영 종료 안내와 대체할 곳' if p['end'] else '신청 방법·비용·환불',c),main=' class="has-cta"')
 
-# ---------------------------------------------------------------------------
-# GEO (Generative Engine Optimization) helpers
-# ---------------------------------------------------------------------------
-import json
+# ── 가이드 ──
+for i,g in enumerate(GUIDES):
+    path=f'/guide/{g["id"]}.html'; cr=[('특강모아','/'),('가이드','/guides.html'),(g['title'],None)]; b=md(g['body'])
+    toc=''.join(f'<a href="#s{k+1}">{e(t)}</a>' for k,t in enumerate(re.findall(r'^## (.+)$',g['body'],re.M)))
+    nx=[GUIDES[(i+k)%len(GUIDES)] for k in (1,2)]
+    body=head(cr,e(g['title']),e(g['desc']),f'<p class="by">{g["kind"]} · {UPD} · 읽는 데 {max(2,round(len(g["body"])/500))}분</p>')+f'<div class="wrap page-body detail"><article class="prose d-main">{b}</article><aside class="d-side"><div><b>이 글의 순서</b>{toc}</div></aside><section class="related"><h2>글에 나온 신청처</h2>{cards([P[r] for r in g["rel"]])}<h2>이어서 읽기</h2><div class="linkrow">{"".join(f"""<a href="/guide/{x["id"]}.html">{e(x["title"])}</a>""" for x in nx)}</div></section></div>'
+    page(path,g['title']+' | 특강모아',g['desc']+'. '+plain(b)[:90].rsplit(' ',1)[0]+'…',body,ads=True,kind='article',ld=[{"@context":"https://schema.org","@type":"Article","headline":g['title'],"description":g['desc'],"datePublished":UPDATED,"dateModified":UPDATED,"inLanguage":"ko-KR","mainEntityOfPage":SITE+path,"author":org(),"publisher":org()},ldcr(cr,path)],og=(g['title'],'가이드 · '+g['kind'],['culture','public','business','salon','oneday'][i%5]))
+kinds=list(dict.fromkeys(g['kind'] for g in GUIDES))
+simple('/guides.html','강연 고르기와 듣기 가이드','가이드 글',f'고르기, 비용, 환불, 준비까지 신청 전에 알아 두면 좋은 글 {len(GUIDES)}편입니다.',''.join(f'<h2 class="block-title">{k}</h2><div class="g-grid">'+''.join(f'<a href="/guide/{g["id"]}.html"><b>{e(g["title"])}</b><p>{e(g["desc"])}</p></a>' for g in GUIDES if g['kind']==k)+'</div>' for k in kinds),og=('강연을 고르고\n잘 듣는 법',f'가이드 {len(GUIDES)}편','salon'))
 
-def url(path):
-    return SITE_DOMAIN + path
+# ── 1:1 비교 ──
+for v in VS:
+    a,b=v['a'],v['b']; t=f'{short(a)} vs {short(b)}'; path=f'/vs/{v["id"]}.html'; cr=[('특강모아','/'),('1:1 비교','/vs.html'),(t,None)]
+    rows=[[k,e(f(a)),e(f(b))] for k,f in [('비용',lambda p:p['feel']),('지역',lambda p:p['regl']),('접수',lambda p:p['cyc']),('시간',lambda p:', '.join(DAYS[d] for d in p['day'])),('맞는 사람',lambda p:p['fit']),('안 맞는 사람',lambda p:p['not']),('금액 예시',lambda p:p['price']),('환불',lambda p:p['ref'])]]
+    body=head(cr,e(t),e(v['line']))+f'<div class="wrap page-body"><div class="prose">{md(v["body"])}</div><h2 class="block-title">나란히 보기</h2>{table(["항목",e(short(a)),e(short(b))],rows,"vs")}<h2 class="block-title">신청 방법 보기</h2>{cards([a,b])}<p class="updated">확인일 {UPD}</p></div>'
+    page(path,t+' 비교 | 특강모아',f'{t}, {v["line"]}. 비용, 접수, 환불, 맞는 사람을 나란히 비교했습니다.',body,ads=True,ld=[ldcr(cr,path)],og=(f'{short(a)}\nvs {short(b)}',v['line'],a['cat']))
+simple('/vs.html','강연·강좌 신청처 1:1 비교','1:1 비교','비슷해 보이는 두 곳이 어떻게 다른지 짧게 정리했습니다.','<div class="g-grid">'+''.join(f'<a href="/vs/{v["id"]}.html"><b>{short(v["a"])} vs {short(v["b"])}</b><p>{e(v["line"])}</p></a>' for v in VS)+'</div><p>다른 두 곳을 비교하려면 <a class="u" href="/compare.html">비교함</a>에 직접 담아 보세요.</p>',og=('둘 중에\n어디로 갈까','신청처 1:1 비교','business'))
 
-def jsonld(obj):
-    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False) + '</script>\n'
+# ── 지역 ──
+for r in RG:
+    path=f'/region/{r["id"]}.html'; cr=[('특강모아','/'),('지역별 안내','/regions.html'),(r['name'],None)]; evs=[x for x in EV if x[1] in r['rel'] and r['id'] in P[x[1]]['reg'] and P[x[1]]['reg']==[r['id']]]
+    body=head(cr,f'{r["name"]}에서 듣는 강연·강좌',f'{r["name"]}에서 갈 수 있는 신청처와 접수 시기입니다.')+f'<div class="wrap page-body"><div class="prose">{md(r["body"])}</div>{"<h2 class=block-title>확인한 일정</h2><div class=ev-list>"+"".join(evcard(x) for x in evs)+"</div>" if evs else ""}<h2 class="block-title">신청처</h2>{cards([P[i] for i in r["rel"]])}<p class="updated">확인일 {UPD}</p></div>'
+    page(path,f'{r["name"]} 강연·강좌 신청처 | 특강모아',f'{r["name"]}에서 갈 수 있는 {", ".join(short(P[i]) for i in r["rel"][:3])} 등의 강연과 강좌, 접수 시기, 고르는 법을 정리했습니다.',body,ads=True,ld=[ldcr(cr,path)],og=(f'{r["name"]}에서\n듣는 강연','지역별 안내','public'))
+seoul=[p for p in LIVE if p['reg']==['seoul']]
+simple('/regions.html','지역별 강연·강좌 안내','지역별 안내','가까운 곳부터 찾아보세요. 전국에 지점이 있는 곳은 여러 지역에 함께 실었습니다.','<div class="g-grid">'+''.join(f'<a href="/region/{r["id"]}.html"><b>{r["name"]}</b><p>{", ".join(short(P[i]) for i in r["rel"][:3])} 등</p></a>' for r in RG)+f'''</div><div class="prose"><h2>강원에 산다면</h2><p>강원 지역은 직접 확인한 신청처가 아직 적습니다. 백화점 문화센터를 찾는다면 AK플라자 원주점의 <a href="/platform/akplaza-academy.html">문화아카데미</a>가 있습니다. 시·군 도서관과 평생학습관은 지역 이름에 '평생학습'을 붙여 검색해 보세요.</p><h2>제주에 산다면</h2><p>제주에서 확인을 마친 신청처는 아직 없습니다. 전국 행사를 모으는 <a href="/platform/eventus.html">이벤터스</a>에서 지역을 제주로 고르고, 사는 곳의 공공도서관 공지를 함께 보세요.</p></div><h2 class="block-title">서울에만 있는 곳</h2>{cards(seoul)}''',ads=True,og=('우리 동네에서\n듣는 강연','지역별 안내','public'))
 
-def breadcrumb_ld(items):
-    return {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {"@type": "ListItem", "position": i, "name": n, "item": url(pth)}
-            for i, (n, pth) in enumerate(items, start=1)
-        ],
-    }
+# ── 무료 ──
+fr=[p for p in LIVE if p['fee']=='free']; mx=[p for p in LIVE if p['fee']=='mix']
+simple('/free.html','무료 강연 모음','무료 강연 모음',f'대부분 무료로 여는 {len(fr)}곳과, 유료 사이에서 무료 강연을 찾을 수 있는 {len(mx)}곳입니다.',f'''<div class="easy"><b>쉽게 말하면</b><p>도서관, 박물관, 시민대학부터 보세요. 회원가입이 필요한 곳이 많으니 먼저 가입해 두면 좋습니다.</p></div>{FILT}<div id="places"><h2 class="block-title">대부분 무료인 곳</h2>{cards(fr)}<h2 class="block-title">무료와 유료가 섞인 곳</h2>{cards(mx)}<p class="empty" id="f-empty" hidden>조건에 맞는 곳이 없습니다.</p></div>
+<h2 class="block-title">무료지만 확인할 조건</h2>{table(['곳','조건'],[[f'<a href="{href(P[i])}">{short(P[i])}</a>',t] for i,t in [('seoul-library','두 번 이상 말없이 빠지면 90일 동안 참여가 제한될 수 있습니다.'),('national-museum','상설전시 해설은 무료, 특별전은 관람권이 필요합니다.'),('seoul-citizen-univ','4주 이하는 무료이고 5주는 1만 원, 10주는 2만 원입니다.'),('ulsan-library','정회원만 신청할 수 있고 일부 강좌는 재료비를 냅니다.'),('daejeon-citizen','화상으로 여는 강좌가 섞여 있습니다.')]])}
+<div class="prose"><h2>무료 강연에서 상품을 권한다면</h2><p>공공 기관이 아닌 곳의 무료 세미나는 상품을 알리는 자리일 수 있습니다. 끝난 뒤의 상담은 거절해도 됩니다. 구분하는 방법은 <a href="/guide/free-lectures.html">무료 강연 고르는 법</a>에 적었습니다.</p></div><p class="updated">확인일 {UPD}</p>''',ads=True,og=('돈 내지 않고\n듣는 강연','무료 강연 모음','oneday'))
 
-def faq_ld(faqs):
-    return {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {"@type": "Question", "name": q,
-             "acceptedAnswer": {"@type": "Answer", "text": a}}
-            for q, a in faqs
-        ],
-    }
+# ── 접수 중 / 달력 ──
+simple('/now.html','이번 달 접수 중인 강연','접수 중인 강연','날짜와 출처를 확인한 일정만 실었습니다. 오늘 날짜에 맞춰 지난 일정은 자동으로 빠집니다.',f'''<p class="updated">{UPD}에 확인했습니다. 남은 자리는 바뀌니 신청 전에 출처를 열어 보세요.</p><div class="ev-list" id="ev-all">{''.join(evcard(x) for x in EV)}</div><p class="empty" id="ev-empty" hidden>확인해 둔 일정이 모두 지났습니다. 아래 공지 확인일이나 각 신청처의 공식 사이트를 보세요.</p>
+<h2 class="block-title">곧 공지가 나올 접수</h2><p class="section-desc">2027년 날짜가 아직 발표되지 않은 곳입니다. 2026년 날짜를 보고 공지를 확인할 날을 잡았습니다.</p><div class="ev-list">{''.join(guesscard(g) for g in GUESS)}</div>''',og=('지금 신청할 수\n있는 강연','접수 중·접수 예정','salon'))
+TERM=[['롯데백화점','2026 봄 (대구·상인점)','1월 22일 기존, 23일 신규','3월 1일 ~ 5월 31일'],['갤러리아','2026 봄','1월 23일 ~ 2월 28일','3월 3일 ~ 5월 말'],['신세계','2026 봄','2월 3일 기존, 4일 신규','2월 23일 ~ 5월 29일'],['롯데백화점','2026 겨울 (서울)','10월 22일 기존, 23일 신규','12월 1일 ~ 2027년 2월 28일'],['대전시민대학','2026 1학기','1월 13일 ~ 19일','공고 확인'],['대전시민대학','2026 2학기','4월 14일 ~ 20일','공고 확인'],['서울시민대학','2026 계절학기','2월 5일 오전 9시 30분','2월 24일 ~ 3월 20일'],['서울시민대학','2026 다른 학기','8월 11일, 10월 6일','공고 확인']]
+CALD=[]
+for x in EV:
+    if x[3]: CALD.append([x[3],'접수 시작',x[2],'/ics/'+x[0]+'.ics'])
+    if x[4]: CALD.append([x[4],'접수 마감',x[2],'/ics/'+x[0]+'.ics'])
+    CALD.append([x[5],'행사',x[2],'/ics/'+x[0]+'.ics'])
+for g in GUESS: CALD.append([g[3],'공지 확인',g[2],'/ics/'+g[0]+'.ics'])
+CALD.sort()
+simple('/calendar.html','문화센터·강연 접수 달력','접수 달력','접수 시작일과 마감일을 한 달씩 보고 휴대전화 달력에 넣을 수 있습니다.',f'''<div class="cal" id="cal" data-events="{e(json.dumps(CALD,ensure_ascii=False))}"><div class="cal-head"><button type="button" class="btn ghost small" data-cal="-1">이전 달</button><h2 id="cal-title" aria-live="polite"></h2><button type="button" class="btn ghost small" data-cal="1">다음 달</button></div><div class="cal-grid" id="cal-grid"></div><div id="cal-list" aria-live="polite"></div><noscript><ul>{''.join(f'<li>{dk(d)} {k}: {e(t)}</li>' for d,k,t,_ in CALD)}</ul></noscript></div>
+<p><a class="btn primary" href="/ics/all.ics">모든 일정을 내 달력에 넣기</a></p><p class="section-desc">파일을 열면 휴대전화나 컴퓨터의 달력 앱이 뜹니다. 하루 전 오전 9시에 알림이 울리도록 만들었습니다. 알림은 달력 앱의 설정에 따라 다를 수 있습니다.</p>
+<h2 class="block-title">학기별 접수일 기록</h2><p class="section-desc">실제로 확인한 지난 날짜입니다. 올해 날짜와 다를 수 있으니 공지를 찾아볼 때를 정하는 데 쓰세요.</p>{table(['곳','학기','접수','수업'],TERM)}<div class="prose"><p>날짜를 읽는 법은 <a href="/guide/term-calendar.html">문화센터 1년 달력</a>에 자세히 적었습니다.</p></div>''',og=('접수일을\n놓치지 않게','문화센터·강연 접수 달력','culture'))
 
-def faq_html(faqs, title="자주 묻는 질문"):
-    items = "".join(f'<div class="faq-item"><h3>{q}</h3><p>{a}</p></div>' for q, a in faqs)
-    return f'<div class="faq"><h2>{title}</h2>{items}</div>'
+# ── 도구 ──
+opt=lambda d:''.join(f'<option value="{k}">{v}</option>' for k,v in d.items())
+Q=[('w','누가 들으러 가나요?',WHO),('r','어느 지역이 편한가요?',{k:v for k,v in REG.items() if k!='gangwon'}),('f','비용은 어느 정도가 좋나요?',{'free':'무료면 좋겠어요','low':'5만 원 아래','any':'내용이 좋으면 괜찮아요'}),('d','언제 갈 수 있나요?',DAYS),('k','무엇을 하고 싶나요?',{'culture':'취미나 운동을 꾸준히','public':'교양 강연 듣기','business':'일에 쓸 것 배우기','salon':'책과 사람 만나기','oneday':'하루 만에 만들기·체험'})]
+simple('/find.html','나에게 맞는 강연 찾기, 5문항 추천','5문항 추천','다섯 가지를 고르면 맞는 곳 세 군데를 이유와 함께 보여 드립니다.','<form id="quiz">'+''.join(f'<fieldset><legend>{i+1}. {t}</legend><div class="opts">'+''.join(f'<label><input type="radio" name="{k}" value="{a}"><span>{b}</span></label>' for a,b in o.items())+'</div></fieldset>' for i,(k,t,o) in enumerate(Q))+'<button class="btn primary">추천 보기</button><p class="err" id="quiz-err" role="alert"></p></form><div id="quiz-out" aria-live="polite"></div><p class="section-desc">추천은 고른 답과 신청처의 지역, 비용, 시간, 분야가 얼마나 맞는지로만 정합니다. 광고나 제휴는 들어가지 않습니다.</p>',og=('어디로 가면\n좋을까','5문항 추천','oneday'))
+plopt=''.join(f'<option value="{p["id"]}">{e(p["name"])}</option>' for p in LIVE)
+simple('/compare.html','강연·강좌 신청처 비교함','비교함','두세 곳을 골라 비용, 접수, 환불을 나란히 놓고 보세요.','<div class="picks">'+''.join(f'<label>{i}번째<select data-pick="{i-1}"><option value="">고르기</option>{plopt}</select></label>' for i in (1,2,3))+'</div><div id="cmp-out" aria-live="polite"></div><p class="section-desc">고른 곳은 이 브라우저에만 저장됩니다. 미리 정리해 둔 비교는 <a class="u" href="/vs.html">1:1 비교</a>에서 볼 수 있습니다.</p>',og=('나란히 놓고\n비교하기','신청처 비교함','business'))
+num=lambda i,l,v,h='':f'<label>{l}<input type="number" inputmode="numeric" min="0" id="{i}" value="{v}">{f"<small>{h}</small>" if h else ""}</label>'
+simple('/calc.html','수강료 총비용·환불 계산기','비용 계산기','재료비와 교통비를 더한 진짜 비용과, 중간에 그만둘 때 돌려받을 금액을 계산합니다.',f'''<section class="calc" id="calc-total"><h2>한 강좌에 드는 돈</h2><div class="form">{num('c-fee','수강료 (원)',90000)}{num('c-n','전체 횟수',12)}{num('c-mat','회당 재료비 (원)',5000)}{num('c-tool','처음에 살 도구 (원)',0)}{num('c-bus','왕복 교통비 (원)',3000)}{num('c-miss','빠질 것 같은 횟수',1)}</div><div class="result" id="c-out" aria-live="polite"></div></section>
+<section class="calc" id="calc-ref"><h2>그만두면 돌려받을 돈</h2><p>평생교육법 시행령의 기준으로 계산합니다. 수강료만 계산하며 재료비는 빠집니다.</p><div class="form">{num('r-fee','낸 수강료 (원)',72000)}{num('r-m','전체 개월 수',3)}{num('r-w','한 달 수업 횟수',4)}{num('r-a','지난 수업 횟수',2,'빠진 날도 지난 수업으로 셉니다')}</div><div class="result" id="r-out" aria-live="polite"></div>
+<div class="prose"><p>시작 전에는 전액, 그달 수업의 3분의 1이 지나기 전에는 3분의 2, 절반이 지나기 전에는 2분의 1을 돌려받는 기준입니다. 아직 시작하지 않은 달은 전액입니다. <a href="https://www.gangnam.go.kr/office/longlearn/board/longlearn_1/527/view.do?mid=longlearn_notice" target="_blank" rel="noopener">강남구의 계산 예시</a>와 같은 방식입니다. 책방 행사나 원데이클래스에는 맞지 않으며, 기관의 규정이 더 유리할 수도 있습니다.</p></div></section>''',og=('재료비까지\n더하면 얼마','총비용·환불 계산기','culture'))
+simple('/notes.html','찜한 곳과 수강 노트','찜·수강 노트','찜한 곳을 모아 보고, 들은 강연을 세 줄로 남기세요. 모두 이 브라우저에만 저장됩니다.','''<h2 class="block-title">찜한 곳</h2><div id="saved" aria-live="polite"></div><h2 class="block-title">수강 노트</h2><form id="note" class="form note"><label>강연 이름<input id="n-t" required maxlength="80"></label><label>들은 날<input type="date" id="n-d"></label><label class="full">기억나는 것<textarea id="n-a" rows="3"></textarea></label><label class="full">내 생각이나 궁금한 것<textarea id="n-b" rows="2"></textarea></label><label class="full">일주일 안에 해 볼 일<input id="n-c" maxlength="120"></label><div class="full"><button class="btn primary">저장</button> <span id="n-msg" role="status"></span></div></form><div id="notes" aria-live="polite"></div><div class="cta-row"><button type="button" class="btn ghost small" id="n-export">글 파일로 내려받기</button><button type="button" class="btn ghost small" id="n-clear">모두 지우기</button></div><p class="section-desc">브라우저의 사이트 데이터를 지우면 노트도 사라집니다. 중요한 내용은 파일로 내려받으세요.</p>''',og=('들은 강연을\n세 줄로 남기기','찜·수강 노트','salon'))
+simple('/checklist.html','첫 수업 준비물과 당일 체크리스트','준비물 체크리스트','수업 종류를 고르면 챙길 것이 나옵니다. 표시한 내용은 이 브라우저에 저장됩니다.','<div class="chk-tabs" role="group" aria-label="수업 종류">'+''.join(f'<button type="button" data-tab="{i}" aria-pressed="false">{k}</button>' for i,k in enumerate(T.CHECK) if 0<i<len(T.CHECK)-1)+'</div>'+''.join(f'<section class="chk" data-group="{i}"><h2>{k}</h2>'+''.join(f'<label><input type="checkbox" data-chk="{i}-{j}"><span>{t}</span></label>' for j,t in enumerate(l))+'</section>' for i,(k,l) in enumerate(T.CHECK.items()))+'<div class="cta-row"><button type="button" class="btn ghost small" id="chk-clear">표시 지우기</button><button type="button" class="btn ghost small" onclick="print()">인쇄하기</button></div>',og=('첫 수업 날\n챙길 것','준비물 체크리스트','oneday'))
 
-def summary_box(text):
-    return f'<div class="summary-box"><span class="k">한눈에 요약</span><p>{text}</p></div>'
+# ── 초보자 안내 ──
+simple('/start.html','처음 오셨나요? 강연 신청 3단계','처음 오셨나요?','강연을 한 번도 신청해 본 적이 없어도 괜찮습니다. 세 단계면 됩니다.','<ol class="start">'+''.join(f'<li><h2>{t}</h2><p>{d}</p><a class="btn ghost small" href="{u}">{b}</a></li>' for t,d,u,b in T.START)+f'''</ol><div class="prose"><h2>첫 강연으로 권하는 곳</h2><p>아무 준비 없이 가려면 수요일 저녁의 국립중앙박물관 해설이 좋습니다. 앉아서 듣고 싶다면 서울도서관, 무언가 만들고 싶다면 솜씨당을 보세요.</p></div>{cards([P['national-museum'],P['seoul-library'],P['somssidang']])}
+<h2 class="block-title">취소하면 돈을 돌려받나요?</h2><p class="section-desc">곳마다 다르지만 대체로 이렇습니다. 결제하기 전에 그곳의 규정을 다시 보세요.</p>{table(['어디서 신청했나','시작하기 전','시작한 뒤','조심할 점'],T.REFUND)}
+<div class="prose"><h2>글씨가 작다면</h2><p>화면 위의 '가+' 버튼을 누르면 모든 글씨가 커집니다. 한 번 더 누르면 돌아갑니다. 모르는 말이 나오면 <a href="/glossary.html">용어 풀이</a>를 보세요.</p><h2>부모님이나 친구 대신 신청한다면</h2><p>누구의 이름과 아이디로 신청했는지 적어 두세요. 취소 문자가 신청한 사람에게 갈 수 있습니다. 준비할 것은 <a href="/checklist.html">준비물 체크리스트</a>에서 인쇄할 수 있습니다.</p></div>''',og=('처음이어도\n세 단계면 됩니다','처음 오셨나요?','public'))
+simple('/situations.html','상황별 강연 찾기','상황별로 찾기','혼자, 아이와, 퇴근 후, 부모님께, 무료만. 상황에 맞는 세 곳씩 골랐습니다.','<div class="linkrow">'+''.join(f'<a href="#{s[0]}">{s[1]}</a>' for s in SIT)+'</div>'+''.join(f'<section class="sitsec" id="{k}"><h2>{n}</h2><p>{d}</p><div class="g-grid">'+''.join(f'<a href="{href(P[i])}"><b>{e(short(P[i]))}</b><p>{t}</p></a>' for i,t in l)+f'</div><a class="u" href="/guide/{g}.html">{next(x["title"] for x in GUIDES if x["id"]==g)}</a></section>' for k,n,d,l,g in SIT),og=('혼자, 아이와,\n퇴근 후','상황별로 찾기','salon'))
+simple('/glossary.html','강연·강좌 신청 용어 풀이','용어 풀이',f'신청 화면에 자주 나오는 말 {len(TERMS)}개를 쉬운 말로 풀었습니다.','<label class="gsearch">찾을 말<input type="search" id="g-q" placeholder="예: 대기"></label><dl class="gloss" id="gloss">'+''.join(f'<div><dt>{t}</dt><dd>{d}</dd></div>' for t,d in TERMS)+'</dl><p class="empty" id="g-empty" hidden>그 말은 아직 없습니다.</p>',ld=[{"@context":"https://schema.org","@type":"DefinedTermSet","name":"강연·강좌 신청 용어","hasDefinedTerm":[{"@type":"DefinedTerm","name":t,"description":d} for t,d in TERMS]}],og=('정원, 대기,\n조찬이 무슨 말?','용어 풀이','public'))
+prose=lambda t:f'<div class="prose">{md(t)}</div>'
+simple('/criteria.html','수록 기준','수록 기준','어떤 곳을 싣고 어떤 곳을 싣지 않는지 공개합니다.',prose(T.CRITERIA))
+simple('/updates.html','바뀐 내용 기록','바뀐 내용 기록','언제 무엇을 고쳤는지 남깁니다.',''.join(f'<section class="prose"><h2>{d[:4]}년 {int(d[5:7])}월 {int(d[8:])}일</h2><ul>{"".join(f"<li>{e(x)}</li>" for x in l)}</ul></section>' for d,l in T.UPDATES))
+simple('/about.html','','사이트 소개',OLD['about.html'][1],prose(T.ABOUT)); simple('/contact.html','','문의',OLD['contact.html'][1],prose(T.CONTACT))
+simple('/privacy.html','','개인정보처리방침',OLD['privacy.html'][1],prose(T.PRIVACY)+'<p><button type="button" class="btn ghost" data-consent-open>쿠키 설정 바꾸기</button></p>'); simple('/terms.html','','이용약관',OLD['terms.html'][1],prose(T.TERMS))
+page('/404.html','',OLD['404.html'][1],f'''<section class="page-head"><div class="wrap"><h1>{OLD['404.html'][2]}</h1><p class="sub">주소가 바뀌었거나 없어진 페이지예요. 찾는 곳의 이름이나 지역으로 검색해 보세요.</p><button type="button" class="searchbox" data-search-open>{ic('search')}<span>이름, 지역, 주제로 찾기</span></button></div></section><div class="wrap page-body"><h2 class="block-title">먼저 볼 만한 곳</h2>{cards([P[i] for i in ['seoul-library','hyundai-culture','national-museum','kyobo-vora','busan-library','somssidang']])}<p><a class="btn primary" href="/">특강모아 홈으로</a></p></div>''',index=False)
 
-def updated_line():
-    return f'<p class="updated">정보 확인일: <time datetime="{UPDATED}">{UPDATED}</time></p>'
-
-def data_table(plats, prefix=""):
-    rows = "".join(
-        f'<tr><td><a href="{prefix}platform/{p["id"]}.html">{p["name"]}</a></td>'
-        f'<td>{CATEGORIES[p["category"]]["short"]}</td><td>{p["format"]}</td><td>{p["fee"]}</td></tr>'
-        for p in plats
-    )
-    return ('<div class="table-wrap"><table class="data-table"><thead><tr>'
-            '<th>이름</th><th>분류</th><th>진행 방식</th><th>비용</th></tr></thead>'
-            f'<tbody>{rows}</tbody></table></div>')
-
-# ---------- 요약 문구 (답변 우선 구조) ----------
-
-def index_summary():
-    parts = "; ".join(
-        f'{c["name"]}({len(cat_platforms(cid))}곳): ' + ", ".join(p["name"] for p in cat_platforms(cid))
-        for cid, c in CATEGORIES.items()
-    )
-    return (f"{SITE_NAME}는 직접 현장에 참석하는 오프라인 강연·강좌 신청처 {TOTAL}곳을 "
-            f"{len(CATEGORIES)}개 카테고리로 정리한 디렉토리입니다. {parts}. "
-            "온라인 강의 중심 플랫폼은 수록하지 않습니다.")
-
-def category_summary(cid):
-    c = CATEGORIES[cid]
-    ps = cat_platforms(cid)
-    names = ", ".join(p["name"] for p in ps)
-    return f"{c['name']} {len(ps)}곳 — {names}. {c['desc']}"
-
-def platform_summary(p):
-    c = CATEGORIES[p["category"]]
-    return (f"{p['name']} — {c['name']} 분야 오프라인 강연·강좌 신청처. {p['tagline']}. "
-            f"진행 방식: {p['format']} · 비용: {p['fee']} · 주요 대상: {p['audience']}.")
-
-# ---------- FAQ (화면에 보이는 내용 = JSON-LD 내용) ----------
-
-def index_faqs():
-    by = {cid: cat_platforms(cid) for cid in CATEGORIES}
-    pub_free = [p["name"] for p in PLATFORMS if p["fee"].startswith("대부분 무료")]
-    salon_free = [p["name"] for p in PLATFORMS if "무료 북토크" in p["fee"]]
-    biz = ", ".join(p["name"] for p in by["business"])
-    return [
-        ("오프라인 강연·강좌는 어디서 신청하나요?",
-         f"{SITE_NAME}에는 직접 현장에 참석하는 강연·강좌 신청처 {TOTAL}곳이 {len(CATEGORIES)}개 카테고리로 정리돼 있습니다. "
-         f"백화점·마트 문화센터({len(by['culture'])}곳), 도서관·공공 강연({len(by['public'])}곳), "
-         f"경영자·직무 특강({len(by['business'])}곳), 북토크·살롱 모임({len(by['salon'])}곳), "
-         f"원데이클래스·액티비티({len(by['oneday'])}곳)이며, 각 상세 페이지의 바로가기 버튼으로 공식 사이트에서 신청할 수 있습니다."),
-        ("무료 또는 저비용으로 들을 수 있는 오프라인 강연은 어디인가요?",
-         f"다음 곳은 대부분 무료 또는 저비용으로 운영됩니다: {', '.join(pub_free)}. "
-         f"{', '.join(salon_free)}에서는 무료 북토크도 열립니다. 강좌별 비용과 신청 조건은 공식 사이트에서 확인하세요."),
-        ("직장인이 들을 만한 직무·경영 특강은 어디서 신청하나요?",
-         f"경영·직무 특강은 {biz}에서 현장 참석형으로 운영합니다. "
-         "경영진 대상 조찬 강연, 이슈 중심 1일 특강, 최고경영자 과정 등으로 구성되며 과정별로 비용이 다르므로 공식 사이트에서 확인하세요."),
-        ("특강모아는 강좌를 직접 판매하거나 예약을 대행하나요?",
-         "아니요. 특강모아는 각 기관·플랫폼의 공개 정보를 요약해 안내하는 정보 제공 사이트이며, 신청과 결제는 각 공식 사이트에서 직접 진행합니다."),
-        ("온라인 강의도 포함되어 있나요?",
-         "포함하지 않습니다. 온라인 시청이 중심인 플랫폼은 수록 기준에서 제외하고, 현장 참석이 기본인 강연·강좌만 수록합니다."),
-        ("정보는 언제 기준인가요?",
-         f"각 페이지에 정보 확인일을 표기하며, 현재 기준일은 {UPDATED}입니다. 강좌 일정과 비용은 지점·시즌에 따라 바뀔 수 있어 신청 전 공식 사이트 확인이 필요합니다."),
-    ]
-
-def category_faqs(cid):
-    c = CATEGORIES[cid]
-    ps = cat_platforms(cid)
-    names = ", ".join(p["name"] for p in ps)
-    return [
-        (f"{c['name']}에는 어떤 곳이 있나요?", f"{names} 등 {len(ps)}곳이 수록돼 있습니다. {c['desc']}"),
-        (f"{c['short']} 강연·강좌는 어떻게 신청하나요?",
-         "각 상세 페이지의 바로가기 버튼으로 공식 사이트에 이동해 신청합니다. 일정, 비용, 환불 규정은 지점·시즌에 따라 다르므로 공식 사이트 안내를 확인하세요."),
-    ]
-
-def platform_faqs(p):
-    return [
-        (f"{p['name']}: 어떤 곳인가요?", p["desc"]),
-        (f"{p['name']}: 강연·강좌는 어떻게 진행되나요?", f"진행 방식: {p['format']}. 신청은 공식 사이트에서 진행합니다."),
-        (f"{p['name']}: 비용은 얼마인가요?", f"{p['fee']}. 정확한 금액과 환불 규정은 공식 사이트에서 확인하세요."),
-        (f"{p['name']}: 누구에게 적합한가요?", f"주요 대상: {p['audience']}."),
-    ]
-
-# ---------- JSON-LD 스키마 ----------
-
-def index_schema():
-    return [
-        {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME,
-         "url": url("/"), "inLanguage": "ko-KR", "description": INDEX_DESC},
-        {"@context": "https://schema.org", "@type": "Organization", "name": SITE_NAME,
-         "url": url("/"), "email": CONTACT_EMAIL},
-        {"@context": "https://schema.org", "@type": "ItemList",
-         "name": "직접 가서 듣는 오프라인 강연·강좌 신청처", "numberOfItems": TOTAL,
-         "itemListElement": [
-             {"@type": "ListItem", "position": i, "name": p["name"], "url": url(f"/platform/{p['id']}.html")}
-             for i, p in enumerate(PLATFORMS, start=1)
-         ]},
-        faq_ld(index_faqs()),
-    ]
-
-def category_schema(cid):
-    c = CATEGORIES[cid]
-    ps = cat_platforms(cid)
-    return [
-        {"@context": "https://schema.org", "@type": "CollectionPage", "name": c["name"],
-         "url": url(f"/category/{cid}.html"), "description": c["desc"], "inLanguage": "ko-KR",
-         "dateModified": UPDATED,
-         "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": url("/")},
-         "mainEntity": {"@type": "ItemList", "numberOfItems": len(ps),
-                        "itemListElement": [
-                            {"@type": "ListItem", "position": i, "name": p["name"],
-                             "url": url(f"/platform/{p['id']}.html")}
-                            for i, p in enumerate(ps, start=1)
-                        ]}},
-        breadcrumb_ld([(SITE_NAME, "/"), (c["name"], f"/category/{cid}.html")]),
-        faq_ld(category_faqs(cid)),
-    ]
-
-def platform_schema(p):
-    c = CATEGORIES[p["category"]]
-    return [
-        {"@context": "https://schema.org", "@type": "WebPage", "name": f"{p['name']} — {p['tagline']}",
-         "url": url(f"/platform/{p['id']}.html"), "description": p["desc"], "inLanguage": "ko-KR",
-         "dateModified": UPDATED,
-         "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": url("/")},
-         "about": {"@type": "Organization", "name": p["name"], "url": p["url"]}},
-        breadcrumb_ld([(SITE_NAME, "/"), (c["name"], f"/category/{p['category']}.html"),
-                       (p["name"], f"/platform/{p['id']}.html")]),
-        faq_ld(platform_faqs(p)),
-    ]
-
-def write(relpath, content):
-    full = os.path.join(ROOT, relpath)
-    os.makedirs(os.path.dirname(full), exist_ok=True)
-    with open(full, "w", encoding="utf-8") as f:
-        f.write(content)
-    print("wrote", relpath)
-
-def stub_card(p, prefix=""):
-    c = CATEGORIES[p["category"]]
-    return f"""<a href="{prefix}platform/{p['id']}.html" style="display:block;">
-      <div class="stub-card">
-        <div class="stub-side" style="background:{c['color']}">{c['short']}</div>
-        <div class="stub-body">
-          <h3>{p['name']}</h3>
-          <p>{p['tagline']}</p>
-          <div class="meta"><span class="chip">No. {p['num']}</span><span class="chip">{p['format'].split(' ')[0]}</span></div>
-          <span class="go">자세히 보기 →</span>
-        </div>
-      </div>
-    </a>"""
-
-def build_index():
-    cat_tabs = ""
-    for cid, c in CATEGORIES.items():
-        cat_tabs += f"""<a href="category/{cid}.html"><span class="tag" style="background:{c['color']}"></span>{c['name']}</a>\n"""
-
-    sections = ""
-    for cid, c in CATEGORIES.items():
-        cards = "".join(stub_card(p, prefix="") for p in cat_platforms(cid)[:3])
-        sections += f"""
-    <div class="section-head">
-      <div>
-        <h2>{c['name']}</h2>
-        <p class="section-desc">{c['desc']}</p>
-      </div>
-      <div class="code">{c['code']}</div>
-    </div>
-    <div class="card-grid">{cards}</div>
-    <div style="margin:18px 0 48px;"><a href="category/{cid}.html" class="go" style="font-size:13px;font-weight:600;border-bottom:1px solid var(--ink);">{c['short']} 전체 보기 →</a></div>
-"""
-
-    body = f"""
-<section class="hero">
-  <div class="wrap">
-    <div class="eyebrow">On-site Lecture Directory</div>
-    <h1>내가 직접 가서<br>듣는 오프라인 강연</h1>
-    <p class="lede">화면이 아니라 강의실·서점·조찬 모임에 직접 참석해서 듣는 강연·강좌 창구만 모았습니다. 문화센터부터 도서관 강연, 직무 특강, 북토크, 원데이클래스까지 현장 참석이 기본인 곳들입니다.</p>
-    <div class="ticket-display">
-      <div class="num">No. {TOTAL:03d}</div>
-      <div class="label">현재 {len(CATEGORIES)}개 카테고리, {TOTAL}개 현장 강연처 수록</div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    {summary_box(index_summary())}
-    <div class="cat-tabs">{cat_tabs}</div>
-    {sections}
-    <h2 class="block-title">전체 신청처 한눈에 비교</h2>
-    {data_table(PLATFORMS)}
-    {faq_html(index_faqs())}
-    {updated_line()}
-  </div>
-</section>
-"""
-    write("index.html", page(
-        f"{SITE_NAME} | 직접 가서 듣는 오프라인 강연·강좌 모음",
-        INDEX_DESC,
-        body, path_depth=0, canonical_path="/", schema=index_schema()))
-
-def build_categories():
-    for cid, c in CATEGORIES.items():
-        cards = "".join(stub_card(p, prefix="../") for p in cat_platforms(cid))
-        body = f"""
-<section class="hero" style="padding:56px 0 40px;">
-  <div class="wrap">
-    <div class="eyebrow">{c['code']}</div>
-    <h1>{c['name']}</h1>
-    <p class="lede">{c['desc']}</p>
-  </div>
-</section>
-<section class="section">
-  <div class="wrap">
-    {summary_box(category_summary(cid))}
-    <div class="section-head">
-      <h2>수록된 현장 강연처 {len(cat_platforms(cid))}곳</h2>
-    </div>
-    <div class="card-grid">{cards}</div>
-    <h2 class="block-title">한눈에 비교</h2>
-    {data_table(cat_platforms(cid), prefix="../")}
-    {faq_html(category_faqs(cid))}
-    {updated_line()}
-  </div>
-</section>
-"""
-        write(f"category/{cid}.html", page(
-            f"{c['name']} 신청처 모음 | {SITE_NAME}", c['desc'],
-            body, path_depth=1, canonical_path=f"/category/{cid}.html", schema=category_schema(cid)))
-
-def build_platforms():
-    for p in PLATFORMS:
-        c = CATEGORIES[p["category"]]
-        features = "".join(f"<li>{f}</li>" for f in p["features"])
-        body = f"""
-<section class="platform-head">
-  <div class="wrap">
-    <div class="badge-row">
-      <span class="chip" style="border-color:{c['color']};color:{c['color']}">{c['name']}</span>
-      <span class="chip">No. {p['num']}</span>
-    </div>
-    <h1>{p['name']}</h1>
-    <p class="sub">{p['tagline']}</p>
-  </div>
-</section>
-<section class="section">
-  <div class="wrap">
-    {summary_box(platform_summary(p))}
-    <div class="info-grid">
-      <div class="cell"><div class="k">진행 방식</div><div class="v">{p['format']}</div></div>
-      <div class="cell"><div class="k">주요 대상</div><div class="v">{p['audience']}</div></div>
-      <div class="cell"><div class="k">비용</div><div class="v">{p['fee']}</div></div>
-    </div>
-    <div class="prose">
-      <p>{p['desc']}</p>
-      <h2>이런 점이 특징이에요</h2>
-      <ul>{features}</ul>
-    </div>
-    <div class="cta-row">
-      <a class="btn primary" href="{p['url']}" target="_blank" rel="noopener nofollow">{p['name']} 바로가기</a>
-      <a class="btn ghost" href="../category/{p['category']}.html">{c['name']} 더 보기</a>
-    </div>
-    <div class="disclaimer">본 페이지는 {p['name']}의 공개된 정보를 바탕으로 요약 정리한 안내이며, 실제 강좌 일정·비용·신청 조건은 지점·시즌에 따라 달라질 수 있습니다. 정확한 정보와 신청은 반드시 공식 사이트에서 확인해 주세요.</div>
-    {faq_html(platform_faqs(p))}
-    {updated_line()}
-  </div>
-</section>
-"""
-        write(f"platform/{p['id']}.html", page(
-            f"{p['name']} — {p['tagline']} | {SITE_NAME}", p['desc'],
-            body, path_depth=1, canonical_path=f"/platform/{p['id']}.html", schema=platform_schema(p)))
-
-def static_page(slug, title, html_body):
-    body = f"""
-<section class="page-head">
-  <div class="wrap"><h1>{title}</h1></div>
-</section>
-<section class="static-body wrap">
-  {html_body}
-</section>
-"""
-    write(f"{slug}.html", page(f"{title} | {SITE_NAME}", f"{SITE_NAME} {title}", body, path_depth=0, canonical_path=f"/{slug}.html"))
-
-def build_static_pages():
-    static_page("about", "사이트 소개", f"""
-<p>{SITE_NAME}는 화면이 아니라 강의실, 서점, 도서관, 조찬 모임처럼 실제 장소에 직접 참석해서 듣는 오프라인 강연·강좌를 어디서 신청할 수 있는지 정리해 안내하는 디렉토리 사이트입니다.</p>
-<p>강좌를 직접 주최하거나 판매하지 않으며, 각 기관·플랫폼의 공개 정보를 바탕으로 특징을 요약해 소개합니다. 실제 신청과 결제는 각 기관·플랫폼의 공식 채널에서 진행해 주세요.</p>
-<h2>수록 기준</h2>
-<ul>
-  <li>온라인 시청이 아니라 현장 참석이 기본 형태인 강연·강좌</li>
-  <li>문화센터, 도서관·공공기관, 직무 특강, 북토크·살롱, 원데이클래스 중 하나 이상에 해당하는 곳</li>
-  <li>공식 홈페이지 또는 서비스가 운영 중인 곳</li>
-</ul>
-<p>온라인 강의가 중심인 플랫폼은 수록 기준에서 제외했습니다. 오프라인 행사를 부정기로만 여는 곳도 우선순위에서 제외하고, 정기적으로 현장 강좌를 여는 곳 위주로 골랐습니다.</p>
-<h2>정보 출처</h2>
-<p>각 기관·플랫폼의 공식 홈페이지에 공개된 정보를 기준으로 작성하며, 신청 링크는 모두 공식 사이트로 연결됩니다. 각 페이지에 정보 확인일을 표기합니다.</p>
-<h2>정보 업데이트</h2>
-<p>강좌 일정과 정책은 지점·시즌에 따라 자주 바뀔 수 있어, 정기적으로 내용을 점검하고 업데이트하고 있습니다. 잘못된 정보를 발견하셨다면 문의 페이지를 통해 알려주세요.</p>
-""")
-
-    static_page("contact", "문의", f"""
-<p>{SITE_NAME}에 대한 문의, 정보 수정 요청, 강연처 등록 제안은 아래 이메일로 보내주세요.</p>
-<p><strong>이메일</strong>: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></p>
-<h2>이런 문의를 환영합니다</h2>
-<ul>
-  <li>수록된 강연처 정보의 오류 또는 변경 사항 제보</li>
-  <li>새로운 오프라인 강연·강좌 창구 등록 제안</li>
-  <li>제휴 및 광고 관련 문의</li>
-</ul>
-""")
-
-    static_page("privacy", "개인정보처리방침", f"""
-<p>{SITE_NAME}(이하 '사이트')는 이용자의 개인정보를 중요시하며, 관련 법령을 준수합니다.</p>
-<h2>1. 수집하는 개인정보 항목</h2>
-<p>본 사이트는 별도의 회원가입 없이 이용 가능하며, 문의 시 입력한 이메일 주소 등 이용자가 자발적으로 제공한 정보만을 수집합니다.</p>
-<h2>2. 쿠키 및 광고 서비스 안내</h2>
-<p>본 사이트는 Google AdSense를 통해 광고를 게재하며, Google을 비롯한 제3자 공급업체가 쿠키를 사용하여 이용자의 이전 방문 기록을 기반으로 광고를 게재할 수 있습니다.</p>
-<ul>
-  <li>Google의 광고 쿠키 사용으로 사이트 방문 및 다른 사이트 방문 정보를 기반으로 광고가 게재될 수 있습니다.</li>
-  <li>이용자는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 비활성화할 수 있습니다.</li>
-  <li>제3자 쿠키 사용에 대한 자세한 내용은 <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google 광고 정책</a>을 참고해 주세요.</li>
-</ul>
-<h2>3. 개인정보의 이용 목적</h2>
-<p>수집된 정보는 문의 응대 목적으로만 사용되며, 별도 동의 없이 제3자에게 제공하지 않습니다.</p>
-<h2>4. 문의</h2>
-<p>개인정보 관련 문의는 <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>로 연락해 주세요.</p>
-<p>본 방침은 2026년 8월부터 적용됩니다.</p>
-""")
-
-    static_page("terms", "이용약관", f"""
-<h2>제1조 (목적)</h2>
-<p>본 약관은 {SITE_NAME}(이하 '사이트')가 제공하는 정보 서비스 이용과 관련하여 필요한 사항을 정함을 목적으로 합니다.</p>
-<h2>제2조 (서비스의 내용)</h2>
-<p>사이트는 오프라인 강연·강좌 신청이 가능한 외부 기관·플랫폼의 정보를 요약해 안내하는 정보 제공 서비스이며, 강좌의 주최, 판매, 예약 대행을 직접 수행하지 않습니다.</p>
-<h2>제3조 (정보의 정확성)</h2>
-<p>사이트에 게재된 강좌 일정, 비용, 신청 조건 등의 정보는 각 기관·플랫폼의 공개 정보를 바탕으로 작성되며, 실제와 다를 수 있습니다. 정확한 정보는 반드시 해당 기관·플랫폼의 공식 채널에서 확인해야 합니다.</p>
-<h2>제4조 (책임의 제한)</h2>
-<p>사이트는 외부 기관·플랫폼에서 발생하는 신청, 결제, 서비스 이용과 관련한 분쟁에 대해 책임을 지지 않습니다.</p>
-<h2>제5조 (약관의 변경)</h2>
-<p>본 약관은 필요 시 사전 고지 없이 변경될 수 있으며, 변경된 약관은 사이트 게시와 동시에 효력을 갖습니다.</p>
-<p>본 약관은 2026년 8월부터 적용됩니다.</p>
-""")
-
-AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot",
-           "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "CCBot"]
-
-def build_llms():
-    lines = [f"# {SITE_NAME}", "",
-             f"> 직접 현장에 참석해서 듣는 오프라인 강연·강좌 신청처 {TOTAL}곳을 {len(CATEGORIES)}개 카테고리로 정리한 한국어 디렉토리. "
-             "온라인 강의 중심 플랫폼은 제외. 신청·결제는 각 공식 사이트에서 진행하며 이 사이트는 정보 안내만 제공함.", "",
-             f"정보 확인일: {UPDATED} / 문의: {CONTACT_EMAIL}", "", "## 카테고리"]
-    for cid, c in CATEGORIES.items():
-        lines.append(f"- [{c['name']}]({url('/category/' + cid + '.html')}): {c['desc']}")
-    lines += ["", "## 신청처"]
-    for cid, c in CATEGORIES.items():
-        lines.append(f"### {c['name']}")
-        for p in cat_platforms(cid):
-            lines.append(f"- [{p['name']}]({url('/platform/' + p['id'] + '.html')}): {p['tagline']} "
-                         f"(진행 방식: {p['format']} / 비용: {p['fee']})")
-        lines.append("")
-    lines += ["## 사이트 정보",
-              f"- [사이트 소개]({url('/about.html')})",
-              f"- [문의]({url('/contact.html')})",
-              f"- [개인정보처리방침]({url('/privacy.html')})",
-              f"- [이용약관]({url('/terms.html')})",
-              f"- [전체 상세 정보 (llms-full.txt)]({url('/llms-full.txt')})", ""]
-    return "\n".join(lines)
-
-def build_llms_full():
-    out = [f"# {SITE_NAME} — 전체 상세 정보", "", f"정보 확인일: {UPDATED}", ""]
-    for cid, c in CATEGORIES.items():
-        out += [f"## {c['name']}", c["desc"], ""]
-        for p in cat_platforms(cid):
-            out += [f"### {p['name']}",
-                    f"- 공식 사이트: {p['url']}",
-                    f"- 상세 페이지: {url('/platform/' + p['id'] + '.html')}",
-                    f"- 한 줄 소개: {p['tagline']}",
-                    f"- 설명: {p['desc']}",
-                    f"- 주요 대상: {p['audience']}",
-                    f"- 진행 방식: {p['format']}",
-                    f"- 비용: {p['fee']}",
-                    "- 특징: " + "; ".join(p["features"]), ""]
-    return "\n".join(out)
-
-def build_infra_files():
-    write("ads.txt", "google.com, pub-2557338953436433, DIRECT, f08c47fec0942fa0\n")
-    bots = "".join(f"User-agent: {b}\nAllow: /\n\n" for b in AI_BOTS)
-    write("robots.txt", f"User-agent: *\nAllow: /\n\n{bots}Sitemap: {SITE_DOMAIN}/sitemap.xml\n")
-    urls = ["/", "/about.html", "/contact.html", "/privacy.html", "/terms.html"]
-    urls += [f"/category/{cid}.html" for cid in CATEGORIES]
-    urls += [f"/platform/{p['id']}.html" for p in PLATFORMS]
-    items = "".join(f"  <url><loc>{SITE_DOMAIN}{u}</loc><lastmod>{UPDATED}</lastmod></url>\n" for u in urls)
-    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + '</urlset>\n')
-    write("llms.txt", build_llms())
-    write("llms-full.txt", build_llms_full())
-
-if __name__ == "__main__":
-    build_index()
-    build_categories()
-    build_platforms()
-    build_static_pages()
-    build_infra_files()
-    print("DONE —", TOTAL, "platforms across", len(CATEGORIES), "categories")
+# ── sitemap, llms ──
+open(ROOT+'/sitemap.xml','w',encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{u}</loc><lastmod>{UPDATED}</lastmod></url>\n' for u,_,_ in SITEMAP)+'</urlset>\n')
+L=f'# 특강모아\n\n> 직접 현장에 참석해서 듣는 오프라인 강연·강좌 신청처 {len(LIVE)}곳을 5개 분야로 정리한 한국어 안내 사이트. 온라인 강의 중심 플랫폼은 제외. 신청과 결제는 각 공식 사이트에서 진행함.\n\n정보 확인일: {UPDATED} / 문의: {MAIL}\n'
+def sec(pre): return ''.join(f'- [{t.split(" | ")[0]}]({u}): {d}\n' for u,t,d in SITEMAP if u.startswith(SITE+pre))
+S=L+'\n## 분야\n'+sec('/category/')+'\n## 신청처\n'+sec('/platform/')+'\n## 지역\n'+sec('/region/')+'\n## 비교\n'+sec('/vs/')+'\n## 가이드\n'+sec('/guide/')+f'\n## 일정과 도구\n- [접수 중인 강연]({SITE}/now.html)\n- [접수 달력]({SITE}/calendar.html)\n- [무료 강연 모음]({SITE}/free.html)\n- [수록 기준]({SITE}/criteria.html)\n'
+open(ROOT+'/llms.txt','w',encoding='utf-8').write(S)
+F=L+''.join(f'\n## {p["name"]}\n- 공식: {p["url"]}\n- 상태: {"운영 종료" if p["end"] else "운영 중"}\n- 지역: {p["regl"]} / 접수: {p["cyc"]}\n- 비용: {p["price"]}\n- 환불: {p["ref"]}\n- 위치: {p["loc"]}\n- 맞는 사람: {p["fit"]}\n- 안 맞는 사람: {p["not"]}\n- 확인하지 못한 것: {p["unk"]}\n' for p in PL)+''.join(f'\n## {g["title"]}\n{g["body"].replace("## ","### ").replace("](/","]("+SITE+"/")}\n' for g in GUIDES)
+open(ROOT+'/llms-full.txt','w',encoding='utf-8').write(F)
+json.dump(OG,open(ROOT+'/content/og.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
+print(len(SITEMAP),'쪽 생성, 공유 이미지',len(OG),'장')

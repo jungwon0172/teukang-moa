@@ -1,0 +1,40 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:busan-board-re@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:[접수 마감] 초등 3~6학년 수학 보드게임
+DESCRIPTION:부산도서관 / 부산도서관 꿈뜨락 어린이실 / 1
+ 6:00-18:00 / 상세에서 확인\n12월 25일에 16명 가운데 13명
+ 이 신청한 상태였습니다.
+URL:https://library.busan.go.kr/busanlibrary/module/teach/index.do?menu_
+ idx=15
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:[접수 마감] 초등 3~6학년 수학 보드게임
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:busan-board-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:초등 3~6학년 수학 보드게임
+DESCRIPTION:부산도서관 / 부산도서관 꿈뜨락 어린이실 / 1
+ 6:00-18:00 / 상세에서 확인\n12월 25일에 16명 가운데 13명
+ 이 신청한 상태였습니다.
+URL:https://library.busan.go.kr/busanlibrary/module/teach/index.do?menu_
+ idx=15
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:초등 3~6학년 수학 보드게임
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

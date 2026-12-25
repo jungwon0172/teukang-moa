@@ -1,0 +1,500 @@
+[
+{
+"f": "og/index.jpg",
+"t": "내가 직접 가서\n듣는 오프라인 강연",
+"s": "특강모아",
+"c": "culture"
+},
+{
+"f": "og/category-culture.jpg",
+"t": "백화점·마트 문화센터",
+"s": "고르는 법과 신청처 비교",
+"c": "culture"
+},
+{
+"f": "og/category-public.jpg",
+"t": "도서관·공공 강연",
+"s": "고르는 법과 신청처 비교",
+"c": "public"
+},
+{
+"f": "og/category-business.jpg",
+"t": "경영자·직무 특강",
+"s": "고르는 법과 신청처 비교",
+"c": "business"
+},
+{
+"f": "og/category-salon.jpg",
+"t": "북토크·살롱 모임",
+"s": "고르는 법과 신청처 비교",
+"c": "salon"
+},
+{
+"f": "og/category-oneday.jpg",
+"t": "원데이클래스·액티비티",
+"s": "고르는 법과 신청처 비교",
+"c": "oneday"
+},
+{
+"f": "og/platform-hyundai-culture.jpg",
+"t": "현대백화점 문화센터",
+"s": "신청 방법·비용·환불",
+"c": "culture"
+},
+{
+"f": "og/platform-lotte-culture.jpg",
+"t": "롯데백화점 문화센터",
+"s": "신청 방법·비용·환불",
+"c": "culture"
+},
+{
+"f": "og/platform-shinsegae-academy.jpg",
+"t": "신세계 아카데미",
+"s": "신청 방법·비용·환불",
+"c": "culture"
+},
+{
+"f": "og/platform-emart-culture.jpg",
+"t": "이마트 문화센터",
+"s": "신청 방법·비용·환불",
+"c": "culture"
+},
+{
+"f": "og/platform-galleria-culture.jpg",
+"t": "갤러리아백화점 문화센터",
+"s": "신청 방법·비용·환불",
+"c": "culture"
+},
+{
+"f": "og/platform-akplaza-academy.jpg",
+"t": "AK플라자 문화아카데미",
+"s": "신청 방법·비용·환불",
+"c": "culture"
+},
+{
+"f": "og/platform-homeplus-culture.jpg",
+"t": "홈플러스 문화센터",
+"s": "운영 종료 안내와 대체할 곳",
+"c": "culture"
+},
+{
+"f": "og/platform-seoul-library.jpg",
+"t": "서울도서관",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-nl-library.jpg",
+"t": "국립중앙도서관",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-sll.jpg",
+"t": "서울시평생학습포털",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-hankyung-academy.jpg",
+"t": "한경아카데미",
+"s": "신청 방법·비용·환불",
+"c": "business"
+},
+{
+"f": "og/platform-igm.jpg",
+"t": "IGM세계경영연구원",
+"s": "신청 방법·비용·환불",
+"c": "business"
+},
+{
+"f": "og/platform-kpc.jpg",
+"t": "한국생산성본부",
+"s": "신청 방법·비용·환불",
+"c": "business"
+},
+{
+"f": "og/platform-ksa.jpg",
+"t": "한국표준협회",
+"s": "신청 방법·비용·환불",
+"c": "business"
+},
+{
+"f": "og/platform-trevari.jpg",
+"t": "트레바리",
+"s": "신청 방법·비용·환불",
+"c": "salon"
+},
+{
+"f": "og/platform-inabooks.jpg",
+"t": "최인아책방",
+"s": "신청 방법·비용·환불",
+"c": "salon"
+},
+{
+"f": "og/platform-kyobo-vora.jpg",
+"t": "교보문고 보라(VORA)",
+"s": "신청 방법·비용·환불",
+"c": "salon"
+},
+{
+"f": "og/platform-taling.jpg",
+"t": "탈잉",
+"s": "신청 방법·비용·환불",
+"c": "oneday"
+},
+{
+"f": "og/platform-frip.jpg",
+"t": "프립",
+"s": "신청 방법·비용·환불",
+"c": "oneday"
+},
+{
+"f": "og/platform-seoul-citizen-univ.jpg",
+"t": "서울시민대학",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-national-museum.jpg",
+"t": "국립중앙박물관",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-sac-academy.jpg",
+"t": "예술의전당 아카데미",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-snu-lecture.jpg",
+"t": "서울대학교 공개강연",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-acc.jpg",
+"t": "국립아시아문화전당 인문강좌",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-busan-library.jpg",
+"t": "부산도서관",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-daegu-library.jpg",
+"t": "대구도서관",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-ulsan-library.jpg",
+"t": "울산도서관",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-daejeon-citizen.jpg",
+"t": "대전시민대학",
+"s": "신청 방법·비용·환불",
+"c": "public"
+},
+{
+"f": "og/platform-eventus.jpg",
+"t": "이벤터스",
+"s": "신청 방법·비용·환불",
+"c": "salon"
+},
+{
+"f": "og/platform-munto.jpg",
+"t": "문토",
+"s": "신청 방법·비용·환불",
+"c": "oneday"
+},
+{
+"f": "og/platform-somssidang.jpg",
+"t": "솜씨당",
+"s": "신청 방법·비용·환불",
+"c": "oneday"
+},
+{
+"f": "og/platform-lottemart-culture.jpg",
+"t": "롯데마트 문화센터",
+"s": "신청 방법·비용·환불",
+"c": "culture"
+},
+{
+"f": "og/guide-first-lecture.jpg",
+"t": "첫 오프라인 강연, 이렇게 고르면 덜 후회합니다",
+"s": "가이드 · 처음",
+"c": "culture"
+},
+{
+"f": "og/guide-listen-well.jpg",
+"t": "강연 잘 듣는 법: 질문 준비부터 복습까지",
+"s": "가이드 · 강연 듣기",
+"c": "public"
+},
+{
+"f": "og/guide-term-calendar.jpg",
+"t": "문화센터 1년 달력: 언제 신청하고 언제 시작할까",
+"s": "가이드 · 신청",
+"c": "business"
+},
+{
+"f": "og/guide-refund-rule.jpg",
+"t": "수강료 환불, 2회 들었을 때 얼마를 돌려받을까",
+"s": "가이드 · 돈",
+"c": "salon"
+},
+{
+"f": "og/guide-material-fee.jpg",
+"t": "수강료보다 무서운 재료비, 미리 계산하는 법",
+"s": "가이드 · 돈",
+"c": "oneday"
+},
+{
+"f": "og/guide-after-work.jpg",
+"t": "퇴근하고 듣는 강연: 요일별로 갈 수 있는 곳",
+"s": "가이드 · 상황",
+"c": "culture"
+},
+{
+"f": "og/guide-with-kids.jpg",
+"t": "아이와 함께 듣는 강좌, 나이별로 다르게 고르기",
+"s": "가이드 · 상황",
+"c": "public"
+},
+{
+"f": "og/guide-parents-gift.jpg",
+"t": "부모님께 권하는 강좌, 선물하기 전에 볼 것",
+"s": "가이드 · 상황",
+"c": "business"
+},
+{
+"f": "og/guide-go-alone.jpg",
+"t": "혼자 가도 어색하지 않은 강연과 모임",
+"s": "가이드 · 상황",
+"c": "salon"
+},
+{
+"f": "og/guide-free-lectures.jpg",
+"t": "무료 강연도 고르는 법이 있습니다",
+"s": "가이드 · 돈",
+"c": "oneday"
+},
+{
+"f": "og/guide-work-lecture.jpg",
+"t": "회사 돈으로 듣는 직무 특강, 신청서 쓰는 법",
+"s": "가이드 · 직장",
+"c": "culture"
+},
+{
+"f": "og/guide-breakfast-forum.jpg",
+"t": "조찬 강연은 어떤 자리일까: 비용과 예절",
+"s": "가이드 · 직장",
+"c": "public"
+},
+{
+"f": "og/guide-booktalk.jpg",
+"t": "북토크에 책을 안 읽고 가도 될까요",
+"s": "가이드 · 북토크",
+"c": "business"
+},
+{
+"f": "og/guide-oneday-check.jpg",
+"t": "원데이클래스 예약 전 확인할 여덟 가지",
+"s": "가이드 · 원데이",
+"c": "salon"
+},
+{
+"f": "og/guide-book-club.jpg",
+"t": "독서 모임에 돈을 내는 이유와 아깝지 않게 다니는 법",
+"s": "가이드 · 북토크",
+"c": "oneday"
+},
+{
+"f": "og/guide-far-from-seoul.jpg",
+"t": "서울 밖에서 좋은 강연을 찾는 네 가지 방법",
+"s": "가이드 · 지역",
+"c": "culture"
+},
+{
+"f": "og/guides.jpg",
+"t": "강연을 고르고\n잘 듣는 법",
+"s": "가이드 16편",
+"c": "salon"
+},
+{
+"f": "og/vs-hyundai-culture-vs-lotte-culture.jpg",
+"t": "현대백화점 문화센터\nvs 롯데백화점 문화센터",
+"s": "온라인으로 모두 끝낼지, 데스크도 쓸지",
+"c": "culture"
+},
+{
+"f": "og/vs-lotte-culture-vs-shinsegae-academy.jpg",
+"t": "롯데백화점 문화센터\nvs 신세계 아카데미",
+"s": "봄학기 접수가 열흘 넘게 차이 났습니다",
+"c": "culture"
+},
+{
+"f": "og/vs-emart-culture-vs-lottemart-culture.jpg",
+"t": "이마트 문화센터\nvs 롯데마트 문화센터",
+"s": "홈플러스를 다니던 분이 옮길 곳",
+"c": "culture"
+},
+{
+"f": "og/vs-hankyung-academy-vs-kpc.jpg",
+"t": "한경아카데미\nvs 한국생산성본부",
+"s": "반나절 특강과 사흘 과정의 차이",
+"c": "business"
+},
+{
+"f": "og/vs-kpc-vs-ksa.jpg",
+"t": "한국생산성본부\nvs 한국표준협회",
+"s": "기획과 관리인가, 품질과 표준인가",
+"c": "business"
+},
+{
+"f": "og/vs-inabooks-vs-kyobo-vora.jpg",
+"t": "최인아책방\nvs 교보문고 보라(VORA)",
+"s": "책방의 가까움과 강연장의 넉넉함",
+"c": "salon"
+},
+{
+"f": "og/vs-trevari-vs-munto.jpg",
+"t": "트레바리\nvs 문토",
+"s": "같은 사람을 계속 볼지, 매번 새로 만날지",
+"c": "salon"
+},
+{
+"f": "og/vs-frip-vs-somssidang.jpg",
+"t": "프립\nvs 솜씨당",
+"s": "움직이는 체험과 손으로 만드는 체험",
+"c": "oneday"
+},
+{
+"f": "og/vs-seoul-library-vs-seoul-citizen-univ.jpg",
+"t": "서울도서관\nvs 서울시민대학",
+"s": "한 번 듣는 강연, 4주 듣는 강좌",
+"c": "public"
+},
+{
+"f": "og/vs.jpg",
+"t": "둘 중에\n어디로 갈까",
+"s": "신청처 1:1 비교",
+"c": "business"
+},
+{
+"f": "og/region-gyeonggi.jpg",
+"t": "경기·인천에서\n듣는 강연",
+"s": "지역별 안내",
+"c": "public"
+},
+{
+"f": "og/region-busan.jpg",
+"t": "부산·경남에서\n듣는 강연",
+"s": "지역별 안내",
+"c": "public"
+},
+{
+"f": "og/region-daegu.jpg",
+"t": "대구·경북에서\n듣는 강연",
+"s": "지역별 안내",
+"c": "public"
+},
+{
+"f": "og/region-daejeon.jpg",
+"t": "대전·충청에서\n듣는 강연",
+"s": "지역별 안내",
+"c": "public"
+},
+{
+"f": "og/region-gwangju.jpg",
+"t": "광주·전라에서\n듣는 강연",
+"s": "지역별 안내",
+"c": "public"
+},
+{
+"f": "og/region-ulsan.jpg",
+"t": "울산에서\n듣는 강연",
+"s": "지역별 안내",
+"c": "public"
+},
+{
+"f": "og/regions.jpg",
+"t": "우리 동네에서\n듣는 강연",
+"s": "지역별 안내",
+"c": "public"
+},
+{
+"f": "og/free.jpg",
+"t": "돈 내지 않고\n듣는 강연",
+"s": "무료 강연 모음",
+"c": "oneday"
+},
+{
+"f": "og/now.jpg",
+"t": "지금 신청할 수\n있는 강연",
+"s": "접수 중·접수 예정",
+"c": "salon"
+},
+{
+"f": "og/calendar.jpg",
+"t": "접수일을\n놓치지 않게",
+"s": "문화센터·강연 접수 달력",
+"c": "culture"
+},
+{
+"f": "og/find.jpg",
+"t": "어디로 가면\n좋을까",
+"s": "5문항 추천",
+"c": "oneday"
+},
+{
+"f": "og/compare.jpg",
+"t": "나란히 놓고\n비교하기",
+"s": "신청처 비교함",
+"c": "business"
+},
+{
+"f": "og/calc.jpg",
+"t": "재료비까지\n더하면 얼마",
+"s": "총비용·환불 계산기",
+"c": "culture"
+},
+{
+"f": "og/notes.jpg",
+"t": "들은 강연을\n세 줄로 남기기",
+"s": "찜·수강 노트",
+"c": "salon"
+},
+{
+"f": "og/checklist.jpg",
+"t": "첫 수업 날\n챙길 것",
+"s": "준비물 체크리스트",
+"c": "oneday"
+},
+{
+"f": "og/start.jpg",
+"t": "처음이어도\n세 단계면 됩니다",
+"s": "처음 오셨나요?",
+"c": "public"
+},
+{
+"f": "og/situations.jpg",
+"t": "혼자, 아이와,\n퇴근 후",
+"s": "상황별로 찾기",
+"c": "salon"
+},
+{
+"f": "og/glossary.jpg",
+"t": "정원, 대기,\n조찬이 무슨 말?",
+"s": "용어 풀이",
+"c": "public"
+}
+]

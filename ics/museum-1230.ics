@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:museum-1230-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:큐레이터와의 대화 (이인상 주제전 등)
+DESCRIPTION:국립중앙박물관 / 국립중앙박물관 전시실 / 18
+ :00-19:30 / 상설전시 무료\n신청 없이 6시나 7시에 전시
+ 실로 가면 됩니다.
+URL:https://www.tournews21.com/news/articleView.html?idxno=149645
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:큐레이터와의 대화 (이인상 주제전 등)
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

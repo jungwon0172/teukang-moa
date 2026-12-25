@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:sac-seohwa-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:서화 겨울특강 〈묵향에 빠진 겨울〉
+DESCRIPTION:예술의전당 아카데미 / 예술의전당 서예박물
+ 관 3층 / 주 1회\, 총 6회 / 25만~28만 원\n선착순입니다. 
+ 강좌별 남은 자리를 확인하세요.
+URL:https://www.sac.or.kr/site/main/board/academy_stats/319681
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:서화 겨울특강 〈묵향에 빠진 겨울〉
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

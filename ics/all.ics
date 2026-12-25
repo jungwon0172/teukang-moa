@@ -1,0 +1,424 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:museum-1230-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:큐레이터와의 대화 (이인상 주제전 등)
+DESCRIPTION:국립중앙박물관 / 국립중앙박물관 전시실 / 18
+ :00-19:30 / 상설전시 무료\n신청 없이 6시나 7시에 전시
+ 실로 가면 됩니다.
+URL:https://www.tournews21.com/news/articleView.html?idxno=149645
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:큐레이터와의 대화 (이인상 주제전 등)
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kyobo-0104-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:북앤스테이지: 도서×뮤지컬 『두 도시 이야기』
+DESCRIPTION:교보문고 보라(VORA) / 필더스페이스 / 시간은 
+ 공식 페이지 확인 / 상세에서 확인\n시작 시간과 남은 
+ 자리는 상품 상세에서 확인하세요.
+URL:https://store.kyobobook.co.kr/lecture-lounge
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:북앤스테이지: 도서×뮤지컬 『두 도시 이야
+ 기』
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:sac-seohwa-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:서화 겨울특강 〈묵향에 빠진 겨울〉
+DESCRIPTION:예술의전당 아카데미 / 예술의전당 서예박물
+ 관 3층 / 주 1회\, 총 6회 / 25만~28만 원\n선착순입니다. 
+ 강좌별 남은 자리를 확인하세요.
+URL:https://www.sac.or.kr/site/main/board/academy_stats/319681
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:서화 겨울특강 〈묵향에 빠진 겨울〉
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:inabooks-0106-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:북토크: 오십\, 살 집을 생각하다
+DESCRIPTION:최인아책방 / 최인아책방 / 시간은 공식 페이
+ 지 확인 / 20\,000원\n12월 23일에 신청할 수 있는 상태였
+ 습니다. 당일 취소는 안 됩니다.
+URL:https://inabooks.com/category/%EB%B6%81%ED%86%A0%ED%81%AC/24/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:북토크: 오십\, 살 집을 생각하다
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:busan-board-re@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:[접수 마감] 초등 3~6학년 수학 보드게임
+DESCRIPTION:부산도서관 / 부산도서관 꿈뜨락 어린이실 / 1
+ 6:00-18:00 / 상세에서 확인\n12월 25일에 16명 가운데 13명
+ 이 신청한 상태였습니다.
+URL:https://library.busan.go.kr/busanlibrary/module/teach/index.do?menu_
+ idx=15
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:[접수 마감] 초등 3~6학년 수학 보드게임
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:busan-board-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:초등 3~6학년 수학 보드게임
+DESCRIPTION:부산도서관 / 부산도서관 꿈뜨락 어린이실 / 1
+ 6:00-18:00 / 상세에서 확인\n12월 25일에 16명 가운데 13명
+ 이 신청한 상태였습니다.
+URL:https://library.busan.go.kr/busanlibrary/module/teach/index.do?menu_
+ idx=15
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:초등 3~6학년 수학 보드게임
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:busan-pilsa-re@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:[접수 마감] 금요필사 (2027년 1월)
+DESCRIPTION:부산도서관 / 부산도서관 2층 책마루 / 10시·14
+ 시·19시 가운데 하나 / 상세에서 확인\n오전은 대기만 
+ 받고 있었습니다. 오후와 저녁 회차를 확인하세요.
+URL:https://library.busan.go.kr/busanlibrary/module/teach/index.do?menu_
+ idx=15
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:[접수 마감] 금요필사 (2027년 1월)
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:busan-pilsa-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:금요필사 (2027년 1월)
+DESCRIPTION:부산도서관 / 부산도서관 2층 책마루 / 10시·14
+ 시·19시 가운데 하나 / 상세에서 확인\n오전은 대기만 
+ 받고 있었습니다. 오후와 저녁 회차를 확인하세요.
+URL:https://library.busan.go.kr/busanlibrary/module/teach/index.do?menu_
+ idx=15
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:금요필사 (2027년 1월)
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:igm-0108-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:IGM 트렌드 조찬 1월
+DESCRIPTION:IGM세계경영연구원 / 롯데호텔 서울 / 07:00-09:00
+  / 1회 300\,000원\n자리와 식사 준비가 있어 며칠 전에 
+ 신청하는 편이 안전합니다.
+URL:https://www.igm.or.kr/class/view/366181
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:IGM 트렌드 조찬 1월
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ulsan-winter-rs@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:[접수 시작] 울산도서관 겨울방학 특강
+DESCRIPTION:울산도서관 / 울산도서관 / 강좌별 / 무료\, 재
+ 료비 별도\n12월 29일 오전 10시에 누리집에서 선착순으
+ 로 받습니다.
+URL:https://www.cnbnews.com/news/articleView.html?idxno=1030195
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:[접수 시작] 울산도서관 겨울방학 특강
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ulsan-winter-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:울산도서관 겨울방학 특강
+DESCRIPTION:울산도서관 / 울산도서관 / 강좌별 / 무료\, 재
+ 료비 별도\n12월 29일 오전 10시에 누리집에서 선착순으
+ 로 받습니다.
+URL:https://www.cnbnews.com/news/articleView.html?idxno=1030195
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:울산도서관 겨울방학 특강
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kyobo-0117-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270117
+DTEND;VALUE=DATE:20270118
+SUMMARY:2027 재테크 인사이트
+DESCRIPTION:교보문고 보라(VORA) / 세종대학교 대양홀 / 시
+ 간은 공식 페이지 확인 / 상세에서 확인\n광화문이 아
+ 니라 세종대에서 열립니다.
+URL:https://store.kyobobook.co.kr/lecture-lounge
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:2027 재테크 인사이트
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:igm-0212-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270212
+DTEND;VALUE=DATE:20270213
+SUMMARY:IGM 트렌드 조찬 2월
+DESCRIPTION:IGM세계경영연구원 / 롯데호텔 서울 / 07:00-09:00
+  / 1회 300\,000원\n1회 참석권 기준 금액입니다.
+URL:https://www.igm.or.kr/class/view/366181
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:IGM 트렌드 조찬 2월
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hk-sales-re@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:[접수 마감] 세일즈 특강: 구매전환을 이끄는 설
+ 득의 기술
+DESCRIPTION:한경아카데미 / 한경아카데미 / 14:00-17:00 / 180\
+ ,000원\n임수진 강사의 3시간 특강입니다.
+URL:https://ac.hankyung.com/user/crse/view/C1608270100108
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:[접수 마감] 세일즈 특강: 구매전환을 이끄는 
+ 설득의 기술
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hk-sales-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+SUMMARY:세일즈 특강: 구매전환을 이끄는 설득의 기술
+DESCRIPTION:한경아카데미 / 한경아카데미 / 14:00-17:00 / 180\
+ ,000원\n임수진 강사의 3시간 특강입니다.
+URL:https://ac.hankyung.com/user/crse/view/C1608270100108
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:세일즈 특강: 구매전환을 이끄는 설득의 기술
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:igm-0305-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:IGM 트렌드 조찬 3월
+DESCRIPTION:IGM세계경영연구원 / 롯데호텔 서울 / 07:00-09:00
+  / 1회 300\,000원\n1회 참석권 기준 금액입니다.
+URL:https://www.igm.or.kr/class/view/366181
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:IGM 트렌드 조찬 3월
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hk-law-re@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270317
+DTEND;VALUE=DATE:20270318
+SUMMARY:[접수 마감] 2027 개정 노동법부터 취업규칙까지
+DESCRIPTION:한경아카데미 / 한경아카데미 / 13:30-17:30 / 200\
+ ,000원\n정원이 10명으로 표시되어 있습니다.
+URL:https://ac.hankyung.com/user/crse/view/C1602270100103
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:[접수 마감] 2027 개정 노동법부터 취업규칙까
+ 지
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hk-law-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270323
+DTEND;VALUE=DATE:20270324
+SUMMARY:2027 개정 노동법부터 취업규칙까지
+DESCRIPTION:한경아카데미 / 한경아카데미 / 13:30-17:30 / 200\
+ ,000원\n정원이 10명으로 표시되어 있습니다.
+URL:https://ac.hankyung.com/user/crse/view/C1602270100103
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:2027 개정 노동법부터 취업규칙까지
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ksa-ai-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270407
+DTEND;VALUE=DATE:20270408
+SUMMARY:AI 윤리전문가 과정 (1회차)
+DESCRIPTION:한국표준협회 / 강남 교육장 / 09:30-17:30 / 780\,0
+ 00원\n교육 5근무일 전까지 접수를 권장합니다.
+URL:https://www.ksaedu.or.kr/front/btoc/crs/off/crssesDetail.html?crscd=
+ COL0107165&crsClsfid=1894782
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:AI 윤리전문가 과정 (1회차)
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kpc-control-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270623
+DTEND;VALUE=DATE:20270624
+SUMMARY:공공기관 내부통제실무
+DESCRIPTION:한국생산성본부 / KPC 서울본부 / 수 14시\, 목·
+ 금 9시 30분 / 760\,000원\n집합과 온라인을 고를 수 있습
+ 니다.
+URL:https://www.kpc.or.kr/PTWED003_dtil_view.do?ecno=46648
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:공공기관 내부통제실무
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:g-daegu@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:대구도서관 겨울 특강 공지 확인
+DESCRIPTION:2026년 특강은 1월 17일에 시작했습니다. 올해 
+ 날짜는 아직 발표되지 않았으니 공식 사이트에서 확
+ 인하세요.
+URL:https://library.daegu.go.kr/dgulib/index.do
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:대구도서관 겨울 특강 공지 확인
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:g-daejeon@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:대전시민대학 1학기 접수 공지 확인
+DESCRIPTION:2026년에는 1월 13일 오전 9시에 접수를 시작했
+ 습니다. 올해 날짜는 아직 발표되지 않았으니 공식 사
+ 이트에서 확인하세요.
+URL:https://www.dile.or.kr/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:대전시민대학 1학기 접수 공지 확인
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:g-lotte@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:롯데 문화센터 봄학기 접수 공지 확인
+DESCRIPTION:2026년 대구점·상인점은 1월 22일 기존 회원\, 2
+ 3일 신규 회원이었습니다. 올해 날짜는 아직 발표되지
+  않았으니 공식 사이트에서 확인하세요.
+URL:https://culture.lotteshopping.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:롯데 문화센터 봄학기 접수 공지 확인
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:g-galleria@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:갤러리아 문화센터 봄학기 접수 공지 확인
+DESCRIPTION:2026년에는 1월 23일부터 2월 28일까지 모집했습
+ 니다. 올해 날짜는 아직 발표되지 않았으니 공식 사이
+ 트에서 확인하세요.
+URL:https://dept.galleria.co.kr/g-culture/culture-center/branch/timeworld
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:갤러리아 문화센터 봄학기 접수 공지 확인
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:g-shinsegae@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:신세계 아카데미 봄학기 접수 공지 확인
+DESCRIPTION:2026년에는 2월 3일 기존 회원\, 4일 신규 회원
+ 이었습니다. 올해 날짜는 아직 발표되지 않았으니 공
+ 식 사이트에서 확인하세요.
+URL:https://www.shinsegae.com/culture/academy/index.do
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:신세계 아카데미 봄학기 접수 공지 확인
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:g-seoul@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:서울시민대학 계절학기 접수 공지 확인
+DESCRIPTION:2026년에는 2월 5일 오전 9시 30분에 접수를 시
+ 작했습니다. 올해 날짜는 아직 발표되지 않았으니 공
+ 식 사이트에서 확인하세요.
+URL:https://sll.seoul.go.kr/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:서울시민대학 계절학기 접수 공지 확인
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:g-daegu@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:대구도서관 겨울 특강 공지 확인
+DESCRIPTION:2026년 특강은 1월 17일에 시작했습니다. 올해 
+ 날짜는 아직 발표되지 않았으니 공식 사이트에서 확
+ 인하세요.
+URL:https://library.daegu.go.kr/dgulib/index.do
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:대구도서관 겨울 특강 공지 확인
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

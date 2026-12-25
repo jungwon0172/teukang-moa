@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:g-shinsegae@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:신세계 아카데미 봄학기 접수 공지 확인
+DESCRIPTION:2026년에는 2월 3일 기존 회원\, 4일 신규 회원
+ 이었습니다. 올해 날짜는 아직 발표되지 않았으니 공
+ 식 사이트에서 확인하세요.
+URL:https://www.shinsegae.com/culture/academy/index.do
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:신세계 아카데미 봄학기 접수 공지 확인
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

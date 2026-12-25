@@ -1,0 +1,40 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:busan-pilsa-re@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:[접수 마감] 금요필사 (2027년 1월)
+DESCRIPTION:부산도서관 / 부산도서관 2층 책마루 / 10시·14
+ 시·19시 가운데 하나 / 상세에서 확인\n오전은 대기만 
+ 받고 있었습니다. 오후와 저녁 회차를 확인하세요.
+URL:https://library.busan.go.kr/busanlibrary/module/teach/index.do?menu_
+ idx=15
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:[접수 마감] 금요필사 (2027년 1월)
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:busan-pilsa-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:금요필사 (2027년 1월)
+DESCRIPTION:부산도서관 / 부산도서관 2층 책마루 / 10시·14
+ 시·19시 가운데 하나 / 상세에서 확인\n오전은 대기만 
+ 받고 있었습니다. 오후와 저녁 회차를 확인하세요.
+URL:https://library.busan.go.kr/busanlibrary/module/teach/index.do?menu_
+ idx=15
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:금요필사 (2027년 1월)
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:ksa-ai-ev@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270407
+DTEND;VALUE=DATE:20270408
+SUMMARY:AI 윤리전문가 과정 (1회차)
+DESCRIPTION:한국표준협회 / 강남 교육장 / 09:30-17:30 / 780\,0
+ 00원\n교육 5근무일 전까지 접수를 권장합니다.
+URL:https://www.ksaedu.or.kr/front/btoc/crs/off/crssesDetail.html?crscd=
+ COL0107165&crsClsfid=1894782
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:AI 윤리전문가 과정 (1회차)
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

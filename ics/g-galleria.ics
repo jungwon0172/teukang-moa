@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:g-galleria@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:갤러리아 문화센터 봄학기 접수 공지 확인
+DESCRIPTION:2026년에는 1월 23일부터 2월 28일까지 모집했습
+ 니다. 올해 날짜는 아직 발표되지 않았으니 공식 사이
+ 트에서 확인하세요.
+URL:https://dept.galleria.co.kr/g-culture/culture-center/branch/timeworld
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:갤러리아 문화센터 봄학기 접수 공지 확인
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

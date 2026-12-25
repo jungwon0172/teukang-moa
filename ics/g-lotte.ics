@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//teukang-moa//KO
+CALSCALE:GREGORIAN
+X-WR-CALNAME:특강모아 접수 달력
+BEGIN:VEVENT
+UID:g-lotte@teukang-moa
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:롯데 문화센터 봄학기 접수 공지 확인
+DESCRIPTION:2026년 대구점·상인점은 1월 22일 기존 회원\, 2
+ 3일 신규 회원이었습니다. 올해 날짜는 아직 발표되지
+  않았으니 공식 사이트에서 확인하세요.
+URL:https://culture.lotteshopping.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:롯데 문화센터 봄학기 접수 공지 확인
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
