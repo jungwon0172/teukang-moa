@@ -8,7 +8,7 @@ UPDATED = "2026-10-31"
 INDEX_DESC = "화면이 아니라 현장에 직접 참석해서 듣는 오프라인 강연·강좌 신청처를 문화센터, 도서관, 직무 특강, 북토크, 원데이클래스로 나눠 정리했습니다."
 ADSENSE_PUB = "ca-pub-2557338953436433"
 CONTACT_EMAIL = "yjw2172@naver.com"
-NAVER_VERIFY = "c210150a24029e5660d54cb50a0b4fe6cb31aa85"
+NAVER_VERIFY = "3152044e9f40db34799a36adbe4da6b0a9d4c43c"
 
 CATEGORIES = {
     "culture": {"name": "백화점·마트 문화센터", "short": "문화센터", "color": "var(--c-culture)", "code": "C-01",
